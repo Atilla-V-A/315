@@ -4,6 +4,7 @@ import com.example.demo.dto.CreateShipmentRequest;
 import com.example.demo.dto.LocationUpdateRequest;
 import com.example.demo.exception.ShipmentNotFoundException;
 import org.springframework.stereotype.Service;
+import java.time.ZoneId;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -20,7 +21,7 @@ public class ShipmentService {
     // Veritabani baglanana kadar gecici hafiza (In-Memory)
     private final Map<String, Map<String, Object>> shipmentStore = new ConcurrentHashMap<>();
 
-    private final Map<String, Map<String, Object>> shipmentStrore = new ConcurrentHashMap<>();
+
     private final LocationEventPublisher locationEventPublisher;
 
     public Map<String, Object> createShipment(CreateShipmentRequest request) {
@@ -47,25 +48,28 @@ public class ShipmentService {
     public Map<String, Object> getShipmentByTrackingNumber(String trackingNumber) {
         Map<String, Object> shipment = shipmentStore.get(trackingNumber);
         if (shipment == null) {
-            throw new ShipmentNotFoundException("Kargo bulunamadı: " + trackingNumber);
+            throw new ShipmentNotFoundException("Shipment not found: " + trackingNumber);
         }
         return shipment;
     }
 
-    @SuppressWarnings("unchecked")
-    public void publishLocationUpdate(String trackingNumber, LocationUpdateRequest request) {
-        Map<String, Object> shipment = getShipmentByTrackingNumber(trackingNumber);
-        
+   public void publishLocationUpdate(String trackingNumber, LocationUpdateRequest request){
+        getShipmentByTrackingNumber(trackingNumber);
         locationEventPublisher.publish(
                 LocationUpdateEvent.of(trackingNumber, request.getCurrentLocation(), request.getStatus()));
-        shipment.put("currentLocation", request.getCurrentLocation());
-        shipment.put("status", request.getStatus());
-        
+   }
+
+   @SuppressWarnings("unchecked")
+    public void applyLocationUpdate(LocationUpdateEvent event){
+        Map<String, Object> shipment = getShipmentByTrackingNumber(event.trackingNumber());
+        shipment.put("currentLocation", event.location());
+        shipment.put("status", event.status());
+
         List<Map<String, Object>> history = (List<Map<String, Object>>) shipment.get("history");
         history.add(Map.of(
-            "location", request.getCurrentLocation(),
-            "status", request.getStatus(),
-            "time", LocalDateTime.now().toString()
+                "location", event.location(),
+                "status", event.status(),
+                "time", LocalDateTime.ofInstant(event.occuredAt(), ZoneId.systemDefault()). toString()
         ));
-    }
+   }
 }
