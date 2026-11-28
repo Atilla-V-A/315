@@ -9,7 +9,6 @@ import com.example.demo.repository.ShipmentRepository;
 import com.example.demo.repository.TrackingEventRepository;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,7 +18,6 @@ import java.time.ZoneId;
 import java.util.*;
 
 @Service
-@Profile("data")
 @RequiredArgsConstructor
 public class ShipmentDataService {
 

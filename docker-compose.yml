@@ -33,3 +33,17 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:19092
     depends_on:
       - broker
+  postgres:
+    image: postgres:17
+    container_name: postgres
+    environment:
+      POSTGRES_DB: shipment_db
+      POSTGRES_USER: shipment_user
+      POSTGRES_PASSWORD: shipment_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+    postgres_data:
