@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @ActiveProfiles("data")
 @Transactional
-class ShipmentDataServiceTest {
+class ShipmentDataServiceIT {
 
     @Autowired
     private ShipmentDataService shipmentDataService;
