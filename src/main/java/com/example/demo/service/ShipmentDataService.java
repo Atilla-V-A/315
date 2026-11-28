@@ -80,19 +80,32 @@ public class ShipmentDataService {
     }
 
     @Transactional
+
     public void applyLocationUpdate(LocationUpdateEvent event) {
+
+        Shipment shipment = shipmentRepository
+                .findByTrackingNumberForUpdate(event.trackingNumber())
+                .orElseThrow(() -> new ShipmentNotFoundException(
+                        "Kargo bulunamadı: " + event.trackingNumber()));
 
         if (trackingEventRepository
                 .existsByEventId(event.eventId())) {
             return;
         }
 
-        Shipment shipment = findShipment(event.trackingNumber());
+        Optional<TrackingEvent> latestEvent = trackingEventRepository
+                .findFirstByShipment_IdOrderByOccurredAtDescIdDesc(
+                        shipment.getId());
 
-        shipment.setCurrentLocation(event.location());
-        shipment.setStatus(event.status());
+        if (latestEvent.isEmpty()
+                || !event.occuredAt().isBefore(
+                        latestEvent.get().getOccurredAt())) {
 
-        shipmentRepository.save(shipment);
+            shipment.setCurrentLocation(event.location());
+            shipment.setStatus(event.status());
+
+            shipmentRepository.save(shipment);
+        }
 
         TrackingEvent trackingEvent = new TrackingEvent();
 
@@ -140,8 +153,7 @@ public class ShipmentDataService {
                     "status", event.getStatus(),
                     "time", LocalDateTime.ofInstant(
                             event.getOccurredAt(),
-                            ZoneId.systemDefault()).toString()
-            ));
+                            ZoneId.systemDefault()).toString()));
         }
 
         response.put("history", history);

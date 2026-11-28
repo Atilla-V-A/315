@@ -8,7 +8,15 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 @Entity
-@Table(name = "tracking_events")
+@Table(
+    name = "tracking_events",
+    indexes = {
+        @Index(
+            name = "idx_tracking_shipment_time",
+            columnList = "shipment_id, occurred_at"
+        )
+    }
+)
 @Getter
 @Setter
 @NoArgsConstructor

@@ -90,6 +90,10 @@ reference, location, status and event timestamp.
 
 Each shipment can have multiple tracking events.
 
+A composite database index on `shipment_id` and
+`occurred_at` supports efficient chronological retrieval
+of shipment tracking history.
+
 ## 5. Run Integration Tests
 
 Ensure PostgreSQL is running and DB_PASSWORD is configured.
@@ -98,7 +102,7 @@ Ensure PostgreSQL is running and DB_PASSWORD is configured.
 ./mvnw -Dtest=ShipmentDataServiceIT test
 ```
 
-The seven integration tests cover:
+The ten integration tests cover:
 
 - Shipment creation and initial tracking event
 - Retrieval by tracking number
@@ -107,6 +111,9 @@ The seven integration tests cover:
 - Duplicate event handling
 - Unknown shipment handling
 - Chronological tracking history
+- Out-of-order event handling
+- Replayed events after newer updates
+- Location updates for nonexistent shipments
 
 Test transactions are rolled back automatically.
 
@@ -130,6 +137,19 @@ The method accepts LocationUpdateEvent, updates the shipment
 and saves the corresponding tracking event in a transaction.
 
 The event ID is used to detect previously processed events.
+
+The data service includes the following reliability mechanisms:
+
+- Pessimistic locking serializes concurrent updates to
+  the same shipment.
+- Duplicate event IDs are detected to prevent repeated
+  processing.
+- A database-level unique constraint prevents duplicate
+  event records.
+- Older events are preserved in the tracking history
+  without overwriting a more recent shipment state.
+- Shipment updates and tracking event persistence are
+  performed within a single transaction.
 
 ## 7. Deployment Notes
 
