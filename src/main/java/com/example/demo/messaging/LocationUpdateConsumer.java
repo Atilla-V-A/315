@@ -1,5 +1,4 @@
 package com.example.demo.messaging;
-import com.example.demo.exception.ShipmentNotFoundException;
 import com.example.demo.messaging.event.LocationUpdateEvent;
 import com.example.demo.service.ShipmentDataService;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
@@ -23,11 +22,14 @@ public class LocationUpdateConsumer {
         log.info("Received location update for {} <- partition {}, offset {}",
                 record.key(), record.partition(), record.offset());
 
-        try {
+        //rejected messages with missing data - goes straight to the DLT, no retries
+        if (event.trackingNumber() == null || event.trackingNumber().isBlank() || event.location()==null || event.location().isBlank()){
+            throw new IllegalArgumentException("Invalid location update, missing tracking number or location");
+        }
+
+        //if this throws the errorhandler takes over -retry/DLT
             shipmentDataService.applyLocationUpdate(event);
             log.info("Saved location update {} for {} to the database", event.eventId(), event.trackingNumber());
-        }catch(ShipmentNotFoundException e){
-            log.warn("Skipping update for unknown shipment {}", event.trackingNumber());
-        }
+
     }
 }
