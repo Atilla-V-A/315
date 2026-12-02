@@ -35,4 +35,14 @@ public class GlobalExceptionHandler {
         error.put("details", fieldErrors);
         return new ResponseEntity<>(error, HttpStatus.BAD_REQUEST);
     }
+
+    // Kafka unreachable - 503 instead of a hanging request
+    @ExceptionHandler(org.springframework.kafka.KafkaException.class)
+    public ResponseEntity<Map<String, Object>> handleKafkaUnavailable(org.springframework.kafka.KafkaException ex){
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(Map.of(
+            "error", "Service Unavailable" ,
+            "message", "Messaging layer (Kafka) is not reachable, please try again later.",
+            "status", 503
+        ));
+    }
 }
