@@ -5,87 +5,122 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Group 4 — Real-Time Shipment Tracking</title>
+    <meta name="description" content="Create shipments, post location updates and track every delivery in real time.">
+    <meta name="theme-color" content="#120d0b">
+    <link rel="preload" as="image" href="img/port-night.jpg">
     <style>
         :root {
-            --bg: #f6f1eb;
-            --surface: #fffdf9;
-            --surface-soft: #f9f5ef;
-            --surface-tint: #f2eae0;
-            --border: #e5d9cc;
-            --border-strong: #cfbea9;
+            --bg: #120d0b;
+            --text: #f6eee7;
+            --text-muted: #c9b8ab;
+            --text-light: #9c8a7d;
 
-            --text: #231814;
-            --text-muted: #5c493e;
-            --text-light: #857063;
+            --glass: rgba(255, 248, 240, 0.06);
+            --glass-strong: rgba(24, 17, 14, 0.72);
+            --glass-border: rgba(255, 240, 224, 0.12);
+            --glass-border-strong: rgba(255, 240, 224, 0.22);
+            --field: rgba(10, 7, 6, 0.45);
 
-            /* Burgundy & Coffee Palette */
-            --burgundy: #7a1f2b;
-            --burgundy-dark: #5e151f;
-            --burgundy-soft: #f6e8ea;
-            --burgundy-border: #dfb8be;
+            /* Status colours on dark */
+            --st-created: #d9c2ad;
+            --st-transit: #f0b072;
+            --st-out: #f08a98;
+            --st-done: #7fd4a8;
 
-            --coffee-dark: #3b261d;
-            --coffee: #6b4431;
-            --coffee-hover: #533324;
-            --coffee-warm: #9e6b43;
-            --coffee-soft: #efe6dc;
+            --danger-ink: #ff9ea6;
+            --success-ink: #8fe0b6;
 
-            --amber-bg: #f7ead9;
-            --amber-text: #854d1e;
-
-            --sage-bg: #e6efe9;
-            --sage-text: #22543d;
-            --sage-border: #bdd6c6;
-
-            --danger-bg: #fae6e6;
-            --danger-text: #8c1d24;
-            --danger-border: #e8bcbd;
-
-            --shadow-sm: 0 2px 6px rgba(45, 28, 19, 0.05);
-            --shadow-md: 0 12px 28px -10px rgba(45, 28, 19, 0.11), 0 3px 8px -2px rgba(45, 28, 19, 0.05);
-            --radius: 16px;
-            --radius-sm: 10px;
+            --radius: 18px;
+            --radius-sm: 11px;
             --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
         }
+
+        /* Each subpage (and its navbar item) carries its own accent */
+        .accent-overview { --accent: #efe1d4; --accent-ink: #efe1d4; --accent-on: #1d1411; --accent-soft: rgba(239, 225, 212, 0.12); --accent-hover: #ffffff; }
+        .accent-create   { --accent: #a8283a; --accent-ink: #f08a98; --accent-on: #ffffff; --accent-soft: rgba(240, 138, 152, 0.14); --accent-hover: #bf3348; }
+        .accent-update   { --accent: #a35a1c; --accent-ink: #f0b072; --accent-on: #ffffff; --accent-soft: rgba(240, 176, 114, 0.14); --accent-hover: #b86a24; }
+        .accent-track    { --accent: #2f7a55; --accent-ink: #7fd4a8; --accent-on: #ffffff; --accent-soft: rgba(127, 212, 168, 0.14); --accent-hover: #388f64; }
 
         * {
             box-sizing: border-box;
         }
 
         html {
-            scroll-behavior: smooth;
+            background: var(--bg);
         }
 
         body {
             font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: var(--bg);
             color: var(--text);
             margin: 0;
             line-height: 1.5;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
             -webkit-font-smoothing: antialiased;
         }
 
-        /* Top Navbar: one bar, each item carries its own accent */
-        [id] {
-            scroll-margin-top: 84px;
+        /* Background photograph, darkened */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            background: var(--bg);
         }
 
+        .backdrop img {
+            position: absolute;
+            inset: -12px;
+            width: calc(100% + 24px);
+            height: calc(100% + 24px);
+            object-fit: cover;
+            object-position: center 40%;
+            filter: blur(2.5px) saturate(1.05);
+        }
+
+        .backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(180deg, rgba(18, 13, 11, 0.35) 0%, rgba(18, 13, 11, 0.55) 50%, rgba(18, 13, 11, 0.88) 100%),
+                linear-gradient(90deg, rgba(18, 13, 11, 0.6) 0%, rgba(18, 13, 11, 0.1) 65%, rgba(18, 13, 11, 0.35) 100%);
+        }
+
+        .skip-link {
+            position: absolute;
+            left: 12px;
+            top: -60px;
+            z-index: 100;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: var(--text);
+            color: var(--bg);
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .skip-link:focus {
+            top: 12px;
+        }
+
+        /* ---------- Navbar ---------- */
         .navbar {
             position: sticky;
             top: 0;
             z-index: 30;
-            background: rgba(255, 253, 249, 0.9);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-bottom: 1px solid var(--border);
+            background: rgba(18, 13, 11, 0.55);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--glass-border);
         }
 
         .navbar-inner {
             max-width: 1180px;
             margin: 0 auto;
             padding: 0 28px;
-            height: 64px;
+            height: 68px;
             display: flex;
             align-items: center;
             gap: 28px;
@@ -101,11 +136,11 @@
         }
 
         .brand-mark {
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border-radius: 10px;
-            background: var(--burgundy);
-            color: #fffaf5;
+            background: #a8283a;
+            color: #fff;
             display: grid;
             place-items: center;
         }
@@ -117,7 +152,7 @@
         }
 
         .brand-text strong {
-            font-size: 0.95rem;
+            font-size: 0.98rem;
             letter-spacing: -0.01em;
         }
 
@@ -148,34 +183,27 @@
         }
 
         .nav-item {
-            --accent: var(--burgundy);
-            --accent-soft: var(--burgundy-soft);
             position: relative;
             height: 100%;
             display: inline-flex;
             align-items: center;
             gap: 9px;
             padding: 0 12px;
-            font-size: 0.86rem;
+            font-size: 0.88rem;
             font-weight: 600;
             color: var(--text-muted);
             text-decoration: none;
             transition: color var(--transition);
         }
 
-        .nav-overview { --accent: var(--coffee-dark); --accent-soft: var(--coffee-soft); }
-        .nav-create   { --accent: var(--burgundy);    --accent-soft: var(--burgundy-soft); }
-        .nav-update   { --accent: var(--amber-text);  --accent-soft: var(--amber-bg); }
-        .nav-track    { --accent: var(--sage-text);   --accent-soft: var(--sage-bg); }
-
         .nav-icon {
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             border-radius: 9px;
             display: grid;
             place-items: center;
             background: var(--accent-soft);
-            color: var(--accent);
+            color: var(--accent-ink);
             transition: background var(--transition), color var(--transition), transform var(--transition);
         }
 
@@ -187,14 +215,14 @@
             bottom: -1px;
             height: 2px;
             border-radius: 2px 2px 0 0;
-            background: var(--accent);
+            background: var(--accent-ink);
             transform: scaleX(0);
             transform-origin: left;
             transition: transform var(--transition);
         }
 
         .nav-item:hover {
-            color: var(--accent);
+            color: var(--text);
         }
 
         .nav-item:hover .nav-icon {
@@ -206,24 +234,16 @@
         }
 
         .nav-item.active {
-            color: var(--accent);
+            color: var(--text);
         }
 
         .nav-item.active .nav-icon {
             background: var(--accent);
-            color: #fffaf5;
+            color: var(--accent-on);
         }
 
         .nav-item.active::after {
             transform: scaleX(1);
-        }
-
-        .nav-item:focus-visible,
-        .brand:focus-visible,
-        .icon-pill-btn:focus-visible {
-            outline: 2px solid var(--accent, var(--burgundy));
-            outline-offset: 2px;
-            border-radius: 10px;
         }
 
         .navbar-right {
@@ -233,43 +253,48 @@
             gap: 10px;
         }
 
-        .icon-pill-btn {
-            width: 40px;
-            height: 40px;
-            padding: 0;
-            margin: 0;
-            border-radius: 10px;
-            background: var(--surface-soft);
-            border: 1px solid var(--border);
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
             color: var(--text-muted);
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition), transform var(--transition);
         }
 
-        .icon-pill-btn:hover:not(:disabled) {
-            background: var(--coffee-soft);
-            color: var(--coffee-dark);
-            box-shadow: none;
-            transform: translateY(-1px);
-        }
-
-        .icon-pill-btn:hover:not(:disabled) svg {
-            transform: rotate(-90deg);
-        }
-
-        .icon-pill-btn svg {
+        .icon-btn svg {
             transition: transform var(--transition);
         }
 
-        .workspace-badge {
+        .icon-btn:hover {
+            background: rgba(255, 248, 240, 0.12);
+            color: var(--text);
+            transform: translateY(-1px);
+        }
+
+        .icon-btn:hover svg {
+            transform: rotate(-90deg);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.96);
+        }
+
+        .live-badge {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 6px 13px;
+            padding: 7px 13px;
             border-radius: 999px;
-            background: var(--surface-soft);
-            border: 1px solid var(--border);
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
             font-size: 0.82rem;
             font-weight: 600;
-            color: var(--coffee-dark);
+            color: var(--text-muted);
             white-space: nowrap;
         }
 
@@ -277,660 +302,615 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background: #2f855a;
-            position: relative;
+            background: #4fd08f;
+            box-shadow: 0 0 0 3px rgba(79, 208, 143, 0.2);
         }
 
-        .live-dot::after {
-            content: "";
-            position: absolute;
-            inset: -4px;
-            border-radius: 50%;
-            background: rgba(47, 133, 90, 0.35);
-            animation: pulseRing 2.2s ease-out infinite;
-        }
-
-        @media (max-width: 1024px) {
-            .navbar-inner { gap: 16px; }
-            .nav-item { padding: 0 8px; }
-            .nav-item::after { left: 8px; right: 8px; }
-        }
-
-        @media (max-width: 820px) {
-            .navbar-inner { padding: 0 14px; }
-            .brand-text,
-            .workspace-badge { display: none; }
-            .nav-label {
-                position: absolute;
-                width: 1px;
-                height: 1px;
-                overflow: hidden;
-                clip: rect(0 0 0 0);
-                white-space: nowrap;
-            }
-            .nav-item { padding: 0 7px; }
-            .nav-icon { width: 36px; height: 36px; }
-            .nav-items { gap: 2px; }
-        }
-        /* Content Container */
-        .content {
-            max-width: 1180px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 32px 28px 64px;
-        }
-
-        /* Section accents: same colour as the section's navbar item */
-        .accent-overview { --accent: var(--coffee-dark); --accent-soft: var(--coffee-soft); --accent-hover: #2a1a14; }
-        .accent-create   { --accent: var(--burgundy);    --accent-soft: var(--burgundy-soft); --accent-hover: var(--burgundy-dark); }
-        .accent-update   { --accent: var(--amber-text);  --accent-soft: var(--amber-bg); --accent-hover: #6b3d17; }
-        .accent-track    { --accent: var(--sage-text);   --accent-soft: var(--sage-bg); --accent-hover: #17402d; }
-
-        /* Page Title Row + How to Use Toggle */
-        .page-header-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: flex-end;
-            justify-content: space-between;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .page-title-group h1 {
-            margin: 0;
-            font-size: 1.6rem;
-            font-weight: 750;
-            letter-spacing: -0.025em;
-            color: var(--coffee-dark);
-        }
-
-        .page-title-group p {
-            margin: 4px 0 0;
-            font-size: 0.9rem;
-            color: var(--text-light);
-        }
-
-        .guide-toggle {
-            width: auto;
-            margin: 0;
-            min-height: 40px;
-            padding: 8px 14px;
-            border-radius: 10px;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.84rem;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .guide-toggle:hover:not(:disabled) {
-            background: var(--surface);
-            border-color: var(--border-strong);
-            color: var(--coffee-dark);
-            box-shadow: none;
-            transform: translateY(-1px);
-        }
-
-        .guide-toggle svg.chevron {
-            transition: transform var(--transition);
-        }
-
-        .guide-toggle[aria-expanded="true"] svg.chevron {
-            transform: rotate(180deg);
-        }
-
-        /* Collapsible Guide Drawer */
-        .guide-panel {
-            display: grid;
-            grid-template-rows: 0fr;
-            transition: grid-template-rows 280ms cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 280ms ease;
-            margin-bottom: 0;
-        }
-
-        .guide-panel.open {
-            grid-template-rows: 1fr;
-            margin-bottom: 20px;
-        }
-
-        .guide-inner {
-            overflow: hidden;
-        }
-
-        .guide-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 18px 20px;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 20px;
-        }
-
-        .guide-step {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-        }
-
-        .guide-step-num {
-            width: 28px;
-            height: 28px;
-            border-radius: 8px;
-            background: var(--accent-soft);
-            color: var(--accent);
-            font-weight: 700;
-            font-size: 0.8rem;
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
-
-        .guide-step strong {
-            display: block;
-            font-size: 0.88rem;
-            color: var(--coffee-dark);
-            margin-bottom: 2px;
-        }
-
-        .guide-step span {
-            font-size: 0.82rem;
-            color: var(--text-light);
-            display: block;
-        }
-
-        /* Hero band: one flat dark ground */
-        .hero-banner {
-            background: var(--coffee-dark);
-            border-radius: var(--radius);
-            padding: 24px 28px;
-            margin-bottom: 20px;
-            color: #fffaf5;
-            display: grid;
-            grid-template-columns: 1fr auto auto;
-            align-items: center;
-            gap: 36px;
-            animation: fadeSlideDown 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .banner-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .banner-emblem {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            background: var(--burgundy);
-            display: grid;
-            place-items: center;
-            color: #fffaf5;
-            flex-shrink: 0;
-        }
-
-        .banner-left h2 {
-            margin: 0;
-            font-size: 1.15rem;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-            color: #fffaf5;
-        }
-
-        .banner-left p {
-            margin: 4px 0 0;
-            font-size: 0.86rem;
-            color: #d9c6b8;
-            max-width: 460px;
-        }
-
-        .banner-center {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .banner-center-label {
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #bfa898;
-        }
-
-        .banner-stage-dots {
-            display: flex;
-            align-items: flex-start;
-        }
-
-        .stage-chip-mini {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            width: 64px;
-            position: relative;
-        }
-
-        .stage-chip-mini:not(:last-child)::after {
-            content: "";
-            position: absolute;
-            top: 13px;
-            left: calc(50% + 15px);
-            right: calc(-50% + 15px);
-            height: 1px;
-            background: rgba(255, 240, 224, 0.28);
-        }
-
-        .stage-circle-mini {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            border: 1px solid rgba(255, 240, 224, 0.4);
-            color: #fffaf5;
-            display: grid;
-            place-items: center;
-            font-size: 0.74rem;
-            font-weight: 700;
-        }
-
-        .stage-chip-mini span {
-            font-size: 0.7rem;
-            color: #d9c6b8;
-            font-weight: 600;
-        }
-
-        .banner-cta {
-            width: auto;
-            margin: 0;
-            min-height: 44px;
-            padding: 10px 18px;
-            border-radius: 10px;
-            background: #fffaf5;
-            color: var(--burgundy);
-            font-weight: 700;
-            font-size: 0.88rem;
-            white-space: nowrap;
-        }
-
-        .banner-cta:hover:not(:disabled) {
-            background: #ffffff;
-            color: var(--burgundy-dark);
-            transform: translateY(-1px);
-            box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.45);
-        }
-
-        /* KPI cards: white, each with its own colour chip */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            margin-bottom: 28px;
-        }
-
-        .stat-card {
-            --accent: var(--coffee-dark);
-            --accent-soft: var(--coffee-soft);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 18px 20px;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            cursor: pointer;
-            position: relative;
-            transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), background var(--transition);
-        }
-
-        .stat-burgundy { --accent: var(--coffee-dark); --accent-soft: var(--coffee-soft); }
-        .stat-coffee   { --accent: var(--coffee);      --accent-soft: var(--coffee-soft); }
-        .stat-bronze   { --accent: var(--amber-text);  --accent-soft: var(--amber-bg); }
-        .stat-sage     { --accent: var(--sage-text);   --accent-soft: var(--sage-bg); }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--border-strong);
-            box-shadow: var(--shadow-md);
-        }
-
-        .stat-card:focus-visible {
-            outline: 2px solid var(--accent);
+        :focus-visible {
+            outline: 2px solid var(--accent-ink, #efe1d4);
             outline-offset: 2px;
         }
 
-        .stat-card.active {
-            border-color: var(--accent);
-            box-shadow: inset 0 0 0 1px var(--accent);
+        /* ---------- Views ---------- */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 48px 28px 56px;
         }
 
-        .stat-watermark {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
+        .view[hidden] {
+            display: none;
+        }
+
+        .view {
+            animation: viewIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .view-head {
+            margin-bottom: 28px;
+            max-width: 640px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--accent-ink);
+            margin-bottom: 10px;
+        }
+
+        .view-head h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+            font-weight: 750;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .view-head h1:focus {
+            outline: none;
+        }
+
+        .view-head p {
+            margin: 10px 0 0;
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        /* Glass panel */
+        .panel {
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* ---------- Overview ---------- */
+        .hero {
+            min-height: calc(100vh - 68px - 48px - 140px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-bottom: 40px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.02;
+            max-width: 820px;
+        }
+
+        .hero h1:focus {
+            outline: none;
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            color: #f08a98;
+        }
+
+        .hero-lead {
+            margin: 18px 0 0;
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 560px;
+        }
+
+        .quick-track {
+            margin-top: 32px;
+            display: flex;
+            gap: 8px;
+            max-width: 560px;
+            padding: 6px;
+            border-radius: 16px;
+            background: rgba(18, 13, 11, 0.6);
+            border: 1px solid var(--glass-border-strong);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        .quick-track .field-icon-wrap {
+            flex: 1;
+        }
+
+        .quick-track input {
+            background: transparent;
+            border-color: transparent;
+        }
+
+        .quick-track input:focus {
+            box-shadow: none;
+            border-color: transparent;
+        }
+
+        .quick-track .btn {
+            width: auto;
+            margin: 0;
+            padding: 0 22px;
+        }
+
+        .hero-actions {
+            margin-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .link-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background var(--transition), border-color var(--transition), transform var(--transition);
+        }
+
+        .link-pill .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-ink);
+        }
+
+        .link-pill:hover {
             background: var(--accent-soft);
-            color: var(--accent);
+            border-color: var(--accent-ink);
+            transform: translateY(-1px);
+        }
+
+        .stats-grid {
             display: grid;
-            place-items: center;
-            flex-shrink: 0;
-            transition: background var(--transition), color var(--transition);
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
         }
 
-        .stat-card.active .stat-watermark {
-            background: var(--accent);
-            color: #fffaf5;
+        .stat-card {
+            text-align: left;
+            font: inherit;
+            color: var(--text);
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: transform var(--transition), border-color var(--transition), background var(--transition);
         }
 
-        .stat-body {
-            min-width: 0;
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--stat-color);
+        }
+
+        .stat-card:active {
+            transform: translateY(0) scale(0.99);
+        }
+
+        .stat-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
         }
 
         .stat-label {
-            font-size: 0.8rem;
+            font-size: 0.84rem;
             font-weight: 600;
             color: var(--text-muted);
         }
 
+        .stat-chip {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            color: var(--stat-color);
+            background: color-mix(in srgb, var(--stat-color) 14%, transparent);
+        }
+
         .stat-value {
-            font-size: 1.75rem;
+            font-size: 2.2rem;
             font-weight: 750;
-            line-height: 1.15;
-            letter-spacing: -0.02em;
-            color: var(--accent);
+            letter-spacing: -0.03em;
+            line-height: 1;
             font-variant-numeric: tabular-nums;
         }
 
         .stat-sub {
-            font-size: 0.76rem;
+            margin-top: 6px;
+            font-size: 0.8rem;
             color: var(--text-light);
         }
 
-        /* Main 2-column grid */
-        .grid {
+        .stat-total { --stat-color: var(--st-created); }
+        .stat-created { --stat-color: #e7b9a0; }
+        .stat-active { --stat-color: var(--st-transit); }
+        .stat-done { --stat-color: var(--st-done); }
+
+        /* ---------- Forms ---------- */
+        .form-layout {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
             gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        .card {
-            background: var(--surface);
-            padding: 24px;
-            border-radius: var(--radius);
-            border: 1px solid var(--border);
-            box-shadow: var(--shadow-sm);
-            position: relative;
-            transition: border-color var(--transition), box-shadow var(--transition);
-        }
-
-        .card.highlight-pulse {
-            animation: cardHighlight 1.1s ease-out;
-        }
-
-        .card-header {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            margin-bottom: 20px;
-        }
-
-        .step-num {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: var(--accent-soft);
-            color: var(--accent);
-            display: grid;
-            place-items: center;
-            flex-shrink: 0;
-        }
-
-        .card-header h2 {
-            margin: 2px 0 0;
-            font-size: 1.08rem;
-            font-weight: 700;
-            color: var(--coffee-dark);
-            letter-spacing: -0.01em;
-        }
-
-        .card-desc {
-            margin: 3px 0 0;
-            font-size: 0.84rem;
-            color: var(--text-light);
+            align-items: start;
         }
 
         .form-group {
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         label {
             display: block;
-            font-size: 0.83rem;
+            font-size: 0.84rem;
             font-weight: 600;
             color: var(--text-muted);
-            margin-bottom: 6px;
+            margin-bottom: 7px;
         }
 
         input,
         select {
             width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
-            border: 1px solid var(--border-strong);
+            min-height: 46px;
+            padding: 10px 14px;
+            border: 1px solid var(--glass-border-strong);
             border-radius: var(--radius-sm);
-            font-size: 0.93rem;
+            font-size: 0.95rem;
             font-family: inherit;
             color: var(--text);
-            background: #ffffff;
-            transition: border-color var(--transition), box-shadow var(--transition);
+            background: var(--field);
+            transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+        }
+
+        select option {
+            background: #1d1411;
+            color: var(--text);
         }
 
         input:hover,
         select:hover {
-            border-color: var(--text-light);
+            border-color: rgba(255, 240, 224, 0.34);
         }
 
         input:focus,
         select:focus {
             outline: none;
-            border-color: var(--accent, var(--burgundy));
-            box-shadow: 0 0 0 3px var(--accent-soft, var(--burgundy-soft));
+            border-color: var(--accent-ink);
+            box-shadow: 0 0 0 3px var(--accent-soft);
+            background: rgba(10, 7, 6, 0.6);
         }
 
         input::placeholder {
-            color: #a69588;
+            color: #8a7a6f;
         }
 
-        .quick-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px;
-            margin-top: 8px;
-        }
-
-        .chip {
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text-muted);
-            padding: 5px 11px;
-            border-radius: 999px;
-            font-size: 0.76rem;
-            font-weight: 500;
-            cursor: pointer;
-            width: auto;
-            min-height: 32px;
-            margin: 0;
-            transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
-        }
-
-        .chip:hover:not(:disabled) {
-            background: var(--accent-soft, var(--coffee-soft));
-            border-color: var(--accent, var(--border-strong));
-            color: var(--accent, var(--coffee-dark));
-            transform: translateY(-1px);
-            box-shadow: none;
-        }
-
-        button {
-            background: var(--accent, var(--burgundy));
-            color: #fffaf6;
-            border: none;
-            min-height: 44px;
-            padding: 11px 16px;
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 0.91rem;
-            font-weight: 600;
-            width: 100%;
-            margin-top: 4px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: background var(--transition), transform var(--transition), box-shadow var(--transition), opacity var(--transition), border-color var(--transition), color var(--transition);
-        }
-
-        button:hover:not(:disabled) {
-            background: var(--accent-hover, var(--burgundy-dark));
-            transform: translateY(-1px);
-            box-shadow: 0 8px 16px -8px rgba(45, 28, 19, 0.45);
-        }
-
-        button:active:not(:disabled) {
-            transform: translateY(0) scale(0.98);
-            box-shadow: none;
-        }
-
-        button:disabled {
-            opacity: 0.65;
-            cursor: not-allowed;
-        }
-
-        .btn-outline {
-            background: var(--surface);
-            color: var(--coffee-dark);
-            border: 1px solid var(--border-strong);
-        }
-
-        .btn-outline:hover:not(:disabled) {
-            background: var(--surface);
-            color: var(--accent);
-            border-color: var(--accent);
-            box-shadow: none;
-        }
-
-        .spinner {
-            width: 15px;
-            height: 15px;
-            border: 2px solid rgba(255, 250, 245, 0.35);
-            border-top-color: #fffaf5;
-            border-radius: 50%;
-            animation: spin 0.7s linear infinite;
-        }
-
-        .alert {
-            padding: 10px 13px;
-            border-radius: var(--radius-sm);
-            margin-top: 14px;
-            font-size: 0.86rem;
-            font-weight: 500;
-            display: none;
-            align-items: center;
-            gap: 8px;
-            border: 1px solid transparent;
-        }
-
-        .alert-success {
-            background: var(--sage-bg);
-            color: var(--sage-text);
-            border-color: var(--sage-border);
-            display: flex;
-        }
-
-        .alert-error {
-            background: var(--danger-bg);
-            color: var(--danger-text);
-            border-color: var(--danger-border);
-            display: flex;
-        }
-
-        /* Search & Filter Toolbar */
-        .toolbar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-bottom: 14px;
-        }
-
-        .toolbar-input-wrap {
+        .field-icon-wrap {
             position: relative;
-            flex: 1 1 260px;
         }
 
-        .toolbar-input-wrap svg {
+        .field-icon-wrap svg {
             position: absolute;
-            left: 13px;
+            left: 14px;
             top: 50%;
             transform: translateY(-50%);
             color: var(--text-light);
             pointer-events: none;
         }
 
-        .toolbar-input-wrap input {
-            padding-left: 40px;
+        .field-icon-wrap input {
+            padding-left: 42px;
         }
 
-        .toolbar-btn {
+        .quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 9px;
+        }
+
+        .chip {
+            min-height: 32px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 0.78rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
+        }
+
+        .chip:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-ink);
+            color: var(--text);
+            transform: translateY(-1px);
+        }
+
+        .chip:active {
+            transform: scale(0.97);
+        }
+
+        .btn {
+            width: 100%;
+            min-height: 46px;
+            margin-top: 6px;
+            padding: 11px 18px;
+            border: none;
+            border-radius: var(--radius-sm);
+            background: var(--accent);
+            color: var(--accent-on);
+            font-family: inherit;
+            font-size: 0.93rem;
+            font-weight: 650;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background var(--transition), transform var(--transition), box-shadow var(--transition), opacity var(--transition);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.7);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(0) scale(0.98);
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-ghost {
+            background: var(--glass);
+            color: var(--text);
+            border: 1px solid var(--glass-border-strong);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--accent-soft);
+            border-color: var(--accent-ink);
+        }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .alert {
+            display: none;
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 500;
+            border: 1px solid transparent;
+        }
+
+        .alert-success {
+            display: block;
+            background: rgba(127, 212, 168, 0.1);
+            border-color: rgba(127, 212, 168, 0.3);
+            color: var(--success-ink);
+        }
+
+        .alert-error {
+            display: block;
+            background: rgba(255, 120, 130, 0.1);
+            border-color: rgba(255, 120, 130, 0.3);
+            color: var(--danger-ink);
+        }
+
+        /* Side panel: created result / pick list */
+        .side-title {
+            margin: 0 0 4px;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .side-desc {
+            margin: 0 0 16px;
+            font-size: 0.86rem;
+            color: var(--text-light);
+        }
+
+        .created-result {
+            display: none;
+            margin-top: 6px;
+        }
+
+        .created-result.show {
+            display: block;
+        }
+
+        .created-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            margin: 6px 0 16px;
+            color: var(--accent-ink);
+        }
+
+        .created-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .created-actions .btn {
+            margin: 0;
+        }
+
+        .steps-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .steps-list li {
+            display: flex;
+            gap: 12px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .steps-list .n {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--accent-soft);
+            color: var(--accent-ink);
+        }
+
+        .pick-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 460px;
+            overflow-y: auto;
+        }
+
+        .pick-item {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass);
+            color: var(--text);
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+            transition: background var(--transition), border-color var(--transition), transform var(--transition);
+        }
+
+        .pick-item:hover {
+            background: var(--accent-soft);
+            border-color: var(--accent-ink);
+            transform: translateY(-1px);
+        }
+
+        .pick-item.selected {
+            border-color: var(--accent-ink);
+            background: var(--accent-soft);
+        }
+
+        .pick-code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .pick-loc {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-light);
+        }
+
+        .muted-note {
+            font-size: 0.86rem;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        /* ---------- Track ---------- */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .toolbar .field-icon-wrap {
+            flex: 1 1 280px;
+        }
+
+        .toolbar .btn {
             width: auto;
-            margin-top: 0;
-            padding: 10px 20px;
-            white-space: nowrap;
+            margin: 0;
+            padding: 0 22px;
         }
 
-        /* Segmented status filter */
         .filter-tabs {
             display: inline-flex;
             flex-wrap: wrap;
             gap: 2px;
             padding: 4px;
-            margin-bottom: 20px;
-            background: var(--surface-tint);
-            border-radius: 12px;
+            margin-bottom: 22px;
+            background: rgba(10, 7, 6, 0.45);
+            border: 1px solid var(--glass-border);
+            border-radius: 13px;
         }
 
         .filter-tab {
-            width: auto;
-            margin: 0;
             min-height: 36px;
-            padding: 6px 14px;
+            padding: 6px 15px;
             border-radius: 9px;
+            border: none;
             background: transparent;
             color: var(--text-muted);
-            border: none;
-            font-size: 0.82rem;
+            font: inherit;
+            font-size: 0.84rem;
             font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
         }
 
-        .filter-tab:hover:not(:disabled) {
-            background: rgba(255, 253, 249, 0.6);
-            color: var(--coffee-dark);
-            box-shadow: none;
-            transform: none;
+        .filter-tab:hover {
+            color: var(--text);
+            background: rgba(255, 248, 240, 0.06);
         }
 
-        .filter-tab.active,
-        .filter-tab.active:hover:not(:disabled) {
-            background: var(--surface);
-            color: var(--accent);
-            box-shadow: 0 1px 3px rgba(45, 28, 19, 0.12);
+        .filter-tab.active {
+            background: var(--accent);
+            color: var(--accent-on);
         }
 
-        /* Shipment Card */
         #results {
             display: flex;
             flex-direction: column;
@@ -938,17 +918,18 @@
         }
 
         .shipment-item {
-            border: 1px solid var(--border);
-            padding: 20px;
-            border-radius: 14px;
-            background: #ffffff;
-            transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            padding: 22px 24px;
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            transition: transform var(--transition), border-color var(--transition);
         }
 
         .shipment-item:hover {
             transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-            border-color: var(--border-strong);
+            border-color: var(--glass-border-strong);
         }
 
         .shipment-top {
@@ -968,34 +949,30 @@
         }
 
         .tracking-code {
-            width: auto;
-            margin: 0;
             min-height: 36px;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.95rem;
-            font-weight: 700;
-            background: transparent;
-            border: 1px solid transparent;
-            padding: 6px 8px;
             margin-left: -8px; /* text lines up with the card edge; hover box bleeds out */
+            padding: 6px 8px;
             border-radius: 8px;
-            color: var(--coffee-dark);
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 1rem;
+            font-weight: 700;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
+            transition: background var(--transition), border-color var(--transition);
         }
 
         .tracking-code svg {
             color: var(--text-light);
         }
 
-        .tracking-code:hover:not(:disabled) {
-            background: var(--surface-soft);
-            border-color: var(--border);
-            color: var(--coffee-dark);
-            box-shadow: none;
-            transform: none;
+        .tracking-code:hover {
+            background: var(--glass);
+            border-color: var(--glass-border);
         }
 
         .badge {
@@ -1006,6 +983,9 @@
             border-radius: 999px;
             font-size: 0.76rem;
             font-weight: 700;
+            color: var(--badge);
+            background: color-mix(in srgb, var(--badge) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--badge) 30%, transparent);
         }
 
         .badge-dot {
@@ -1015,52 +995,38 @@
             background: currentColor;
         }
 
-        .badge-CREATED {
-            background: var(--coffee-soft);
-            color: var(--coffee);
-        }
-
-        .badge-IN_TRANSIT {
-            background: var(--amber-bg);
-            color: var(--amber-text);
-        }
-
-        .badge-OUT_FOR_DELIVERY {
-            background: var(--burgundy-soft);
-            color: var(--burgundy);
-        }
-
-        .badge-DELIVERED {
-            background: var(--sage-bg);
-            color: var(--sage-text);
-        }
+        .badge-CREATED { --badge: var(--st-created); }
+        .badge-IN_TRANSIT { --badge: var(--st-transit); }
+        .badge-OUT_FOR_DELIVERY { --badge: var(--st-out); }
+        .badge-DELIVERED { --badge: var(--st-done); }
 
         .btn-mini {
-            --accent: var(--amber-text);
-            --accent-soft: var(--amber-bg);
-            width: auto;
-            margin: 0;
             min-height: 36px;
             padding: 6px 13px;
+            border-radius: 10px;
+            border: 1px solid rgba(240, 176, 114, 0.4);
+            background: rgba(240, 176, 114, 0.08);
+            color: #f0b072;
+            font: inherit;
             font-size: 0.8rem;
-            border-radius: 9px;
-            background: var(--surface);
-            color: var(--accent);
-            border: 1px solid var(--border-strong);
+            font-weight: 650;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: background var(--transition), border-color var(--transition);
         }
 
         .btn-mini svg {
             transition: transform var(--transition);
         }
 
-        .btn-mini:hover:not(:disabled) {
-            background: var(--accent-soft);
-            color: var(--accent);
-            border-color: var(--accent);
-            box-shadow: none;
+        .btn-mini:hover {
+            background: rgba(240, 176, 114, 0.16);
+            border-color: #f0b072;
         }
 
-        .btn-mini:hover:not(:disabled) svg {
+        .btn-mini:hover svg {
             transform: translateX(2px);
         }
 
@@ -1069,31 +1035,28 @@
             grid-template-columns: repeat(3, 1fr);
             gap: 16px;
             padding: 14px 0;
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
             margin-bottom: 20px;
-            font-size: 0.88rem;
+            font-size: 0.9rem;
         }
 
         .meta-label {
             font-size: 0.75rem;
-            color: var(--text-light);
             font-weight: 600;
+            color: var(--text-light);
             margin-bottom: 2px;
         }
 
         .meta-value {
             font-weight: 600;
-            color: var(--text);
         }
 
-        /* 4-step Visual Progress Stepper */
         .stepper {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 6px;
             margin-bottom: 20px;
-            position: relative;
         }
 
         .step-item {
@@ -1111,25 +1074,24 @@
             left: calc(50% + 18px);
             right: calc(-50% + 18px);
             height: 2px;
-            background: var(--border);
             border-radius: 99px;
-            transition: background 0.4s ease;
+            background: var(--glass-border-strong);
         }
 
         .step-item.completed:not(:last-child)::after {
-            background: var(--coffee-warm);
+            background: var(--st-transit);
         }
 
         .step-item.all-done:not(:last-child)::after {
-            background: var(--sage-text);
+            background: var(--st-done);
         }
 
         .step-circle {
             width: 28px;
             height: 28px;
             border-radius: 50%;
-            background: #ffffff;
-            border: 1.5px solid var(--border-strong);
+            border: 1.5px solid var(--glass-border-strong);
+            background: rgba(10, 7, 6, 0.5);
             color: var(--text-light);
             font-size: 0.75rem;
             font-weight: 700;
@@ -1137,26 +1099,25 @@
             place-items: center;
             position: relative;
             z-index: 1;
-            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
         }
 
         .step-item.completed .step-circle {
-            background: var(--coffee-warm);
-            border-color: var(--coffee-warm);
-            color: #fffaf6;
+            background: var(--st-transit);
+            border-color: var(--st-transit);
+            color: #1d1411;
         }
 
         .step-item.current .step-circle {
-            background: var(--burgundy);
-            border-color: var(--burgundy);
-            color: #fffaf6;
-            box-shadow: 0 0 0 4px var(--burgundy-soft);
+            background: #a8283a;
+            border-color: #f08a98;
+            color: #fff;
+            box-shadow: 0 0 0 4px rgba(240, 138, 152, 0.18);
         }
 
         .step-item.all-done .step-circle {
-            background: var(--sage-text);
-            border-color: var(--sage-text);
-            color: #fffaf6;
+            background: var(--st-done);
+            border-color: var(--st-done);
+            color: #10241a;
             box-shadow: none;
         }
 
@@ -1169,22 +1130,20 @@
 
         .step-item.completed .step-label,
         .step-item.current .step-label {
-            color: var(--coffee-dark);
+            color: var(--text);
         }
 
-        /* Vertical History Timeline */
         .history-header {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             font-weight: 700;
-            color: var(--coffee-dark);
             margin-bottom: 10px;
         }
 
         .history-list {
             list-style: none;
             margin: 0 0 0 5px;
-            padding: 2px 0 0 0;
-            border-left: 2px solid var(--border);
+            padding: 2px 0 0;
+            border-left: 2px solid var(--glass-border-strong);
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -1193,12 +1152,16 @@
         .history-list li {
             position: relative;
             padding-left: 18px;
-            font-size: 0.86rem;
+            font-size: 0.87rem;
             color: var(--text-muted);
             display: flex;
             flex-wrap: wrap;
             justify-content: space-between;
             gap: 6px;
+        }
+
+        .history-list li strong {
+            color: var(--text);
         }
 
         .history-list li::before {
@@ -1209,64 +1172,72 @@
             width: 10px;
             height: 10px;
             border-radius: 50%;
-            background: var(--border-strong);
-            border: 2px solid #ffffff;
+            background: #5a4a40;
+            border: 2px solid #1d1411;
         }
 
         .history-list li:first-child::before {
-            background: var(--burgundy);
+            background: #f08a98;
         }
 
         .history-time {
-            color: var(--text-light);
             font-size: 0.78rem;
+            color: var(--text-light);
             font-variant-numeric: tabular-nums;
         }
 
-        /* Empty state */
         .empty-state {
             text-align: center;
-            padding: 44px 20px;
-            border: 1px dashed var(--border-strong);
-            border-radius: 14px;
-            background: var(--surface-soft);
+            padding: 48px 20px;
+            border: 1px dashed var(--glass-border-strong);
+            border-radius: var(--radius);
+            background: var(--glass-strong);
             color: var(--text-muted);
         }
 
-        .empty-state-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 14px;
-            background: var(--accent-soft, var(--coffee-soft));
-            color: var(--accent, var(--coffee));
-            display: inline-grid;
-            place-items: center;
-            margin-bottom: 10px;
-        }
-
         .empty-state p {
-            margin: 5px 0 0;
+            margin: 6px 0 0;
             font-size: 0.88rem;
             color: var(--text-light);
         }
 
-        /* Toast notification */
+        /* ---------- Footer & toast ---------- */
+        .site-footer {
+            max-width: 1124px;
+            width: calc(100% - 56px);
+            margin: 0 auto;
+            padding: 18px 0 26px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.76rem;
+            color: var(--text-light);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .site-footer a {
+            color: var(--text-muted);
+        }
+
         .toast {
             position: fixed;
             bottom: 22px;
             right: 22px;
-            background: var(--coffee-dark);
-            color: #fdf8f3;
+            z-index: 50;
             padding: 11px 16px;
-            border-radius: 10px;
-            font-size: 0.85rem;
+            border-radius: 11px;
+            background: rgba(29, 20, 17, 0.92);
+            border: 1px solid var(--glass-border-strong);
+            color: var(--text);
+            font-size: 0.86rem;
             font-weight: 600;
-            box-shadow: 0 14px 30px rgba(45, 24, 18, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             opacity: 0;
             transform: translateY(14px);
             pointer-events: none;
             transition: opacity 0.22s ease, transform 0.22s ease;
-            z-index: 50;
         }
 
         .toast.show {
@@ -1274,90 +1245,54 @@
             transform: translateY(0);
         }
 
-        /* Animations */
-        @keyframes fadeSlideUp {
-            from { opacity: 0; transform: translateY(10px); }
+        @keyframes viewIn {
+            from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeSlideDown {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes cardEnter {
-            from { opacity: 0; transform: translateY(12px) scale(0.99); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-
-        @keyframes pulseRing {
-            0% { transform: scale(0.8); opacity: 0.8; }
-            70%, 100% { transform: scale(2); opacity: 0; }
-        }
-
-        @keyframes stepPulse {
-            0%, 100% { box-shadow: 0 0 0 4px rgba(122, 31, 43, 0.18); }
-            50% { box-shadow: 0 0 0 8px rgba(122, 31, 43, 0.06); }
-        }
-
-        @keyframes cardHighlight {
-            0% {
-                box-shadow: 0 0 0 4px rgba(122, 31, 43, 0.28), var(--shadow-md);
-                border-color: var(--burgundy);
-            }
-            100% {
-                box-shadow: var(--shadow-md);
-                border-color: var(--border);
-            }
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-
+        /* ---------- Responsive ---------- */
         @media (max-width: 1024px) {
-            .hero-banner {
-                grid-template-columns: 1fr;
-                gap: 16px;
-            }
-            .banner-center {
-                align-items: flex-start;
-            }
-            .banner-cta {
-                justify-self: start;
-            }
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
+            .navbar-inner { gap: 16px; }
+            .nav-item { padding: 0 8px; }
+            .nav-item::after { left: 8px; right: 8px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .form-layout { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 820px) {
-            .content {
-                padding: 18px 14px 40px;
+            .navbar-inner { padding: 0 14px; }
+            .brand-text,
+            .live-badge { display: none; }
+            .nav-label {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
             }
-            .grid,
-            .guide-card {
-                grid-template-columns: 1fr;
-            }
-            .shipment-meta {
-                grid-template-columns: 1fr;
-                gap: 9px;
-            }
+            .nav-item { padding: 0 6px; }
+            .nav-icon { width: 38px; height: 38px; }
+            .nav-items { gap: 2px; }
+            main { padding: 32px 16px 44px; }
+            .panel { padding: 20px; }
+            .shipment-item { padding: 18px; }
+            .shipment-meta { grid-template-columns: 1fr; gap: 10px; }
+            .site-footer { width: calc(100% - 32px); padding: 16px 0; }
         }
 
         @media (max-width: 520px) {
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
-            .step-label {
-                font-size: 0.68rem;
-            }
+            .quick-track { flex-direction: column; }
+            .quick-track .btn { min-height: 46px; }
+            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .stat-card { padding: 16px; }
+            .stat-value { font-size: 1.8rem; }
+            .step-label { font-size: 0.68rem; }
+            .toolbar .btn { flex: 1; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -1371,9 +1306,16 @@
 </head>
 
 <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Background: night container terminal (Martin Damboldt, CC0, Wikimedia Commons) -->
+    <div class="backdrop" aria-hidden="true">
+        <img src="img/port-night.jpg" srcset="img/port-night-960.jpg 960w, img/port-night.jpg 1280w" sizes="100vw" alt="" decoding="async">
+    </div>
+
     <header class="navbar">
         <div class="navbar-inner">
-            <a href="#top" class="brand" aria-label="Group 4 Dispatch, back to overview">
+            <a href="#/overview" class="brand" aria-label="Group 4 Shipment Tracking, overview">
                 <span class="brand-mark" aria-hidden="true">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
@@ -1390,7 +1332,7 @@
             <nav aria-label="Main">
                 <ul class="nav-items">
                     <li>
-                        <a href="#top" class="nav-item nav-overview active" data-target="top" aria-current="true">
+                        <a href="#/overview" class="nav-item accent-overview" data-view="overview">
                             <span class="nav-icon" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="3" y="3" width="7" height="9" rx="1.5" />
@@ -1403,7 +1345,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#createCard" class="nav-item nav-create" data-target="createCard" data-focus="senderName">
+                        <a href="#/create" class="nav-item accent-create" data-view="create">
                             <span class="nav-icon" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 5v14" />
@@ -1414,7 +1356,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#updateCard" class="nav-item nav-update" data-target="updateCard" data-focus="updateTracking">
+                        <a href="#/update" class="nav-item accent-update" data-view="update">
                             <span class="nav-icon" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
@@ -1425,7 +1367,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="#trackingSection" class="nav-item nav-track" data-target="trackingSection" data-focus="searchTracking">
+                        <a href="#/track" class="nav-item accent-track" data-view="track">
                             <span class="nav-icon" aria-hidden="true">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <circle cx="11" cy="11" r="8" />
@@ -1439,13 +1381,13 @@
             </nav>
 
             <div class="navbar-right">
-                <button type="button" class="icon-pill-btn" title="Refresh shipments" aria-label="Refresh shipments" onclick="loadAllShipments(); showToast('Shipment list updated');">
+                <button type="button" class="icon-btn" title="Refresh shipments" aria-label="Refresh shipments" onclick="refreshAll()">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M21 12a9 9 0 1 1-2.64-6.36" />
                         <path d="M21 3v6h-6" />
                     </svg>
                 </button>
-                <div class="workspace-badge">
+                <div class="live-badge">
                     <span class="live-dot" aria-hidden="true"></span>
                     Group 4 Dispatch
                 </div>
@@ -1453,259 +1395,197 @@
         </div>
     </header>
 
-    <main class="content" id="top">
-        <!-- Page Header & Interactive Help Pill -->
-        <div class="page-header-row">
-            <div class="page-title-group">
-                <h1>Shipment Dashboard</h1>
-                <p>Create shipments, post location updates and follow every delivery.</p>
-            </div>
-            <button type="button" class="guide-toggle" id="guideToggle" aria-expanded="false" onclick="toggleGuide()">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-                        <path d="M12 17h.01" />
-                    </svg>
-                    How to use this page?
-                    <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m6 9 6 6 6-6" />
-                    </svg>
-                </button>
-        </div>
+    <main id="main">
+        <!-- ===== Overview ===== -->
+        <section class="view accent-overview" data-view="overview" aria-labelledby="h-overview">
+            <div class="hero">
+                <div class="eyebrow">Group 4 Dispatch</div>
+                <h1 id="h-overview" tabindex="-1">Every shipment, <em>tracked live</em> from depot to door.</h1>
+                <p class="hero-lead">Register a parcel, post each checkpoint and see where it is now. Updates travel through Kafka and land in the tracking history within seconds.</p>
 
-        <!-- Collapsible Organic Quick-Start Guide -->
-        <div class="guide-panel" id="guidePanel">
-            <div class="guide-inner">
-                <div class="guide-card">
-                    <div class="guide-step accent-create">
-                        <span class="guide-step-num">1</span>
-                        <div>
-                            <strong>Register a shipment</strong>
-                            <span>Enter sender, recipient, and destination to generate a tracking ID automatically.</span>
-                        </div>
+                <form class="quick-track accent-track" onsubmit="event.preventDefault(); quickTrack();">
+                    <div class="field-icon-wrap">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="m21 21-4.3-4.3" />
+                        </svg>
+                        <input type="text" id="quickTracking" placeholder="Tracking number, e.g. TRK-A1B2C3" aria-label="Tracking number">
                     </div>
-                    <div class="guide-step accent-update">
-                        <span class="guide-step-num">2</span>
-                        <div>
-                            <strong>Broadcast route updates</strong>
-                            <span>Click “Update Status” on any card or enter a tracking code to log a new checkpoint.</span>
-                        </div>
-                    </div>
-                    <div class="guide-step accent-track">
-                        <span class="guide-step-num">3</span>
-                        <div>
-                            <strong>Follow live progress</strong>
-                            <span>Filter by stage, search by tracking code, and review the full movement timeline.</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+                    <button type="submit" class="btn">Track shipment</button>
+                </form>
 
-        <!-- Wide Feature Banner (Burgundy & Coffee) -->
-        <section class="hero-banner" aria-label="Shipment Tracking Overview">
-            <div class="banner-left">
-                <div class="banner-emblem" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="1" y="3" width="15" height="13" rx="2" />
-                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                        <circle cx="5.5" cy="18.5" r="2.5" />
-                        <circle cx="18.5" cy="18.5" r="2.5" />
-                    </svg>
-                </div>
-                <div>
-                    <h2>Real-Time Shipment Tracking</h2>
-                    <p>Manage dispatches effortlessly — create orders, update transit checkpoints, and keep every delivery on schedule.</p>
+                <div class="hero-actions">
+                    <a href="#/create" class="link-pill accent-create"><span class="dot" aria-hidden="true"></span>New shipment</a>
+                    <a href="#/update" class="link-pill accent-update"><span class="dot" aria-hidden="true"></span>Post a location update</a>
                 </div>
             </div>
 
-            <div class="banner-center" aria-hidden="true">
-                <div class="banner-center-label">Delivery Lifecycle</div>
-                <div class="banner-stage-dots">
-                    <div class="stage-chip-mini">
-                        <div class="stage-circle-mini">1</div>
-                        <span>Created</span>
+            <div class="stats-grid" aria-label="Shipment summary">
+                <button type="button" class="stat-card stat-total" onclick="openTrack('ALL')">
+                    <div class="stat-top">
+                        <span class="stat-label">Total shipments</span>
+                        <span class="stat-chip" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+                        </span>
                     </div>
-                    <div class="stage-chip-mini">
-                        <div class="stage-circle-mini">2</div>
-                        <span>Transit</span>
-                    </div>
-                    <div class="stage-chip-mini">
-                        <div class="stage-circle-mini">3</div>
-                        <span>Courier</span>
-                    </div>
-                    <div class="stage-chip-mini">
-                        <div class="stage-circle-mini">4</div>
-                        <span>Done</span>
-                    </div>
-                </div>
-            </div>
-
-            <button type="button" class="banner-cta" onclick="jumpTo('createCard', null, 'senderName')">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 5v14" />
-                    <path d="M5 12h14" />
-                </svg>
-                New Shipment
-            </button>
-        </section>
-
-        <!-- 4 Colored KPI Cards -->
-        <section class="stats-grid" aria-label="Shipment summary">
-            <div class="stat-card stat-burgundy active" data-filter="ALL" role="button" tabindex="0" onclick="setFilter('ALL')">
-                <div class="stat-watermark" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
-                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                        <line x1="12" y1="22.08" x2="12" y2="12" />
-                    </svg>
-                </div>
-                <div class="stat-body">
-                    <div class="stat-label">Total Shipments</div>
                     <div class="stat-value" id="statTotal">0</div>
                     <div class="stat-sub">All registered orders</div>
-                </div>
-            </div>
-
-            <div class="stat-card stat-coffee" data-filter="CREATED" role="button" tabindex="0" onclick="setFilter('CREATED')">
-                <div class="stat-watermark" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                        <polyline points="14 2 14 8 20 8" />
-                        <line x1="16" y1="13" x2="8" y2="13" />
-                        <line x1="16" y1="17" x2="8" y2="17" />
-                    </svg>
-                </div>
-                <div class="stat-body">
-                    <div class="stat-label">Created</div>
+                </button>
+                <button type="button" class="stat-card stat-created" onclick="openTrack('CREATED')">
+                    <div class="stat-top">
+                        <span class="stat-label">Created</span>
+                        <span class="stat-chip" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
+                        </span>
+                    </div>
                     <div class="stat-value" id="statCreated">0</div>
-                    <div class="stat-sub">Ready at central hub</div>
-                </div>
-            </div>
-
-            <div class="stat-card stat-bronze" data-filter="ACTIVE" role="button" tabindex="0" onclick="setFilter('ACTIVE')">
-                <div class="stat-watermark" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="1" y="3" width="15" height="13" rx="2" />
-                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
-                        <circle cx="5.5" cy="18.5" r="2.5" />
-                        <circle cx="18.5" cy="18.5" r="2.5" />
-                    </svg>
-                </div>
-                <div class="stat-body">
-                    <div class="stat-label">In Transit &amp; Delivery</div>
+                    <div class="stat-sub">Waiting at the depot</div>
+                </button>
+                <button type="button" class="stat-card stat-active" onclick="openTrack('ACTIVE')">
+                    <div class="stat-top">
+                        <span class="stat-label">On the move</span>
+                        <span class="stat-chip" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></svg>
+                        </span>
+                    </div>
                     <div class="stat-value" id="statActive">0</div>
-                    <div class="stat-sub">Currently on the move</div>
-                </div>
-            </div>
-
-            <div class="stat-card stat-sage" data-filter="DELIVERED" role="button" tabindex="0" onclick="setFilter('DELIVERED')">
-                <div class="stat-watermark" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-                        <polyline points="22 4 12 14.01 9 11.01" />
-                    </svg>
-                </div>
-                <div class="stat-body">
-                    <div class="stat-label">Delivered</div>
+                    <div class="stat-sub">In transit or out for delivery</div>
+                </button>
+                <button type="button" class="stat-card stat-done" onclick="openTrack('DELIVERED')">
+                    <div class="stat-top">
+                        <span class="stat-label">Delivered</span>
+                        <span class="stat-chip" aria-hidden="true">
+                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+                        </span>
+                    </div>
                     <div class="stat-value" id="statDelivered">0</div>
-                    <div class="stat-sub">Completed deliveries</div>
-                </div>
+                    <div class="stat-sub">Handed to the recipient</div>
+                </button>
             </div>
         </section>
 
-        <!-- 1 & 2 Forms -->
-        <div class="grid">
-            <section class="card accent-create" id="createCard">
-                <div class="card-header">
-                    <span class="step-num"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14" /><path d="M5 12h14" /></svg></span>
-                    <div>
-                        <h2>Create New Shipment</h2>
-                        <p class="card-desc">Fill in the shipment details to generate a unique tracking code.</p>
-                    </div>
-                </div>
-                <form onsubmit="event.preventDefault(); createShipment();">
-                    <div class="form-group">
-                        <label for="senderName">Sender Name</label>
-                        <input type="text" id="senderName" placeholder="e.g. Alex Morgan" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="receiverName">Recipient Name</label>
-                        <input type="text" id="receiverName" placeholder="e.g. Clara Bennett" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="destinationAddress">Destination Address</label>
-                        <input type="text" id="destinationAddress" placeholder="e.g. Cankaya, Ankara" required>
-                    </div>
-                    <button type="submit" id="createBtn">Create Shipment</button>
-                </form>
-                <div id="createAlert" class="alert" role="status"></div>
-            </section>
+        <!-- ===== Create ===== -->
+        <section class="view accent-create" data-view="create" aria-labelledby="h-create" hidden>
+            <div class="view-head">
+                <div class="eyebrow">Step 1 · Create</div>
+                <h1 id="h-create" tabindex="-1">Register a new shipment</h1>
+                <p>Enter who sends it, who receives it and where it goes. A tracking number is generated for you.</p>
+            </div>
 
-            <section class="card accent-update" id="updateCard">
-                <div class="card-header">
-                    <span class="step-num"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" /><circle cx="12" cy="10" r="3" /></svg></span>
-                    <div>
-                        <h2>Update Location &amp; Status</h2>
-                        <p class="card-desc">Pick a shipment below or enter its tracking number to post an update.</p>
-                    </div>
+            <div class="form-layout">
+                <div class="panel">
+                    <form onsubmit="event.preventDefault(); createShipment();">
+                        <div class="form-group">
+                            <label for="senderName">Sender name</label>
+                            <input type="text" id="senderName" placeholder="e.g. Alex Morgan" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="receiverName">Recipient name</label>
+                            <input type="text" id="receiverName" placeholder="e.g. Clara Bennett" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="destinationAddress">Destination address</label>
+                            <input type="text" id="destinationAddress" placeholder="e.g. Cankaya, Ankara" required>
+                        </div>
+                        <button type="submit" class="btn" id="createBtn">Create shipment</button>
+                    </form>
+                    <div id="createAlert" class="alert" role="status"></div>
                 </div>
-                <form onsubmit="event.preventDefault(); updateLocation();">
-                    <div class="form-group">
-                        <label for="updateTracking">Tracking Number</label>
-                        <input type="text" id="updateTracking" placeholder="e.g. TRK-A1B2C3" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="currentLocation">Current Location</label>
-                        <input type="text" id="currentLocation" placeholder="e.g. Istanbul Transfer Hub" required>
-                        <div class="quick-chips" aria-label="Quick location suggestions">
-                            <button type="button" class="chip" onclick="fillLocation('Istanbul Transfer Hub')">Istanbul Hub</button>
-                            <button type="button" class="chip" onclick="fillLocation('Ankara Distribution Center')">Ankara Center</button>
-                            <button type="button" class="chip" onclick="fillLocation('Out with Local Courier')">Local Courier</button>
-                            <button type="button" class="chip" onclick="fillLocation('Delivered to Recipient')">Recipient Address</button>
+
+                <aside class="panel" aria-live="polite">
+                    <div class="created-result" id="createdResult">
+                        <h2 class="side-title">Shipment created</h2>
+                        <p class="side-desc">Share this tracking number with the recipient.</p>
+                        <div class="created-code" id="createdCode"></div>
+                        <div class="created-actions">
+                            <button type="button" class="btn btn-ghost" onclick="copyTracking(document.getElementById('createdCode').textContent)">Copy number</button>
+                            <button type="button" class="btn accent-update" onclick="openUpdate(document.getElementById('createdCode').textContent)">Post first update</button>
                         </div>
                     </div>
-                    <div class="form-group">
-                        <label for="status">Shipment Status</label>
-                        <select id="status">
-                            <option value="IN_TRANSIT">In Transit (IN_TRANSIT)</option>
-                            <option value="OUT_FOR_DELIVERY">Out for Delivery (OUT_FOR_DELIVERY)</option>
-                            <option value="DELIVERED">Delivered (DELIVERED)</option>
-                        </select>
+                    <div id="createHelp">
+                        <h2 class="side-title">What happens next</h2>
+                        <p class="side-desc">A new shipment starts at the central depot.</p>
+                        <ol class="steps-list">
+                            <li><span class="n">1</span><span>The shipment is saved with status <strong>Created</strong>.</span></li>
+                            <li><span class="n">2</span><span>Dispatch posts checkpoints on the Update page.</span></li>
+                            <li><span class="n">3</span><span>Anyone with the number follows it on the Track page.</span></li>
+                        </ol>
                     </div>
-                    <button type="submit" id="updateBtn">Publish Location Update</button>
-                </form>
-                <div id="updateAlert" class="alert" role="status"></div>
-            </section>
-        </div>
+                </aside>
+            </div>
+        </section>
 
-        <!-- 3 Tracking & Active Shipments -->
-        <section class="card accent-track" id="trackingSection">
-            <div class="card-header">
-                <span class="step-num"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg></span>
-                <div>
-                    <h2>Track &amp; Active Shipments</h2>
-                    <p class="card-desc">Look up a single tracking number or filter active dispatches in real time.</p>
+        <!-- ===== Update ===== -->
+        <section class="view accent-update" data-view="update" aria-labelledby="h-update" hidden>
+            <div class="view-head">
+                <div class="eyebrow">Step 2 · Update</div>
+                <h1 id="h-update" tabindex="-1">Post a location update</h1>
+                <p>Pick a shipment on the move or type its number, then publish where it is now.</p>
+            </div>
+
+            <div class="form-layout">
+                <div class="panel">
+                    <form onsubmit="event.preventDefault(); updateLocation();">
+                        <div class="form-group">
+                            <label for="updateTracking">Tracking number</label>
+                            <input type="text" id="updateTracking" placeholder="e.g. TRK-A1B2C3" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="currentLocation">Current location</label>
+                            <input type="text" id="currentLocation" placeholder="e.g. Istanbul Transfer Hub" required>
+                            <div class="quick-chips" aria-label="Quick location suggestions">
+                                <button type="button" class="chip" onclick="fillLocation('Istanbul Transfer Hub')">Istanbul Hub</button>
+                                <button type="button" class="chip" onclick="fillLocation('Ankara Distribution Center')">Ankara Center</button>
+                                <button type="button" class="chip" onclick="fillLocation('Out with Local Courier')">Local Courier</button>
+                                <button type="button" class="chip" onclick="fillLocation('Delivered to Recipient')">Recipient Address</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="status">Shipment status</label>
+                            <select id="status">
+                                <option value="IN_TRANSIT">In transit</option>
+                                <option value="OUT_FOR_DELIVERY">Out for delivery</option>
+                                <option value="DELIVERED">Delivered</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn" id="updateBtn">Publish update</button>
+                    </form>
+                    <div id="updateAlert" class="alert" role="status"></div>
                 </div>
+
+                <aside class="panel">
+                    <h2 class="side-title">Shipments on the move</h2>
+                    <p class="side-desc">Not yet delivered. Pick one to fill the form.</p>
+                    <ul class="pick-list" id="pickList"></ul>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ===== Track ===== -->
+        <section class="view accent-track" data-view="track" aria-labelledby="h-track" hidden>
+            <div class="view-head">
+                <div class="eyebrow">Step 3 · Track</div>
+                <h1 id="h-track" tabindex="-1">Track shipments</h1>
+                <p>Look up one tracking number or browse every shipment by status.</p>
             </div>
 
             <form class="toolbar" onsubmit="event.preventDefault(); trackShipment();">
-                <div class="toolbar-input-wrap">
+                <div class="field-icon-wrap">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="8" />
                         <path d="m21 21-4.3-4.3" />
                     </svg>
-                    <input type="text" id="searchTracking" placeholder="Enter tracking number (e.g. TRK-123456)">
+                    <input type="text" id="searchTracking" placeholder="Tracking number, e.g. TRK-A1B2C3" aria-label="Tracking number">
                 </div>
-                <button type="submit" class="toolbar-btn">Track</button>
-                <button type="button" class="toolbar-btn btn-outline" onclick="loadAllShipments()">Show All</button>
+                <button type="submit" class="btn">Track</button>
+                <button type="button" class="btn btn-ghost" onclick="showAll()">Show all</button>
             </form>
 
-            <div class="filter-tabs" role="tablist" aria-label="Filter shipments by status">
+            <div class="filter-tabs" role="group" aria-label="Filter shipments by status">
                 <button type="button" class="filter-tab active" data-filter="ALL" onclick="setFilter('ALL')">All</button>
                 <button type="button" class="filter-tab" data-filter="CREATED" onclick="setFilter('CREATED')">Created</button>
-                <button type="button" class="filter-tab" data-filter="IN_TRANSIT" onclick="setFilter('IN_TRANSIT')">In Transit</button>
-                <button type="button" class="filter-tab" data-filter="OUT_FOR_DELIVERY" onclick="setFilter('OUT_FOR_DELIVERY')">Out for Delivery</button>
+                <button type="button" class="filter-tab" data-filter="IN_TRANSIT" onclick="setFilter('IN_TRANSIT')">In transit</button>
+                <button type="button" class="filter-tab" data-filter="OUT_FOR_DELIVERY" onclick="setFilter('OUT_FOR_DELIVERY')">Out for delivery</button>
                 <button type="button" class="filter-tab" data-filter="DELIVERED" onclick="setFilter('DELIVERED')">Delivered</button>
             </div>
 
@@ -1713,6 +1593,11 @@
             <div id="results"></div>
         </section>
     </main>
+
+    <footer class="site-footer">
+        <span>Group 4 · Shipment Tracking</span>
+        <span>Photo: Martin Damboldt, <a href="https://commons.wikimedia.org/wiki/File:Colombo_Express_in_Altenwerder_at_night-799096.jpeg" rel="noopener">Wikimedia Commons</a>, CC0</span>
+    </footer>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -1733,6 +1618,7 @@
             { key: 'DELIVERED', label: 'Delivered' }
         ];
 
+        const VIEWS = ['overview', 'create', 'update', 'track'];
         const CHECK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
 
         let allShipmentsCache = [];
@@ -1748,95 +1634,39 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function toggleGuide() {
-            const panel = document.getElementById('guidePanel');
-            const btn = document.getElementById('guideToggle');
-            const isOpen = panel.classList.toggle('open');
-            btn.setAttribute('aria-expanded', String(isOpen));
+        // ---------- Router: one subpage per navbar item ----------
+        function currentView() {
+            const name = location.hash.replace(/^#\/?/, '');
+            return VIEWS.includes(name) ? name : 'overview';
         }
 
-        function focusField(fieldId) {
-            if (!fieldId) return;
-            setTimeout(() => {
-                const el = document.getElementById(fieldId);
-                if (el) el.focus({ preventScroll: true });
-            }, 220);
-        }
-
-        // ---------- Navbar: active item follows the section in view ----------
-        const NAV_TARGETS = ['top', 'createCard', 'updateCard', 'trackingSection'];
-        const FORM_PAIR = ['createCard', 'updateCard']; // side by side, same scroll position
-        let activeNav = 'top';
-        let navLockUntil = 0; // ignore scroll-spy while a click scrolls smoothly
-
-        function setActiveNav(targetId) {
-            if (!targetId || targetId === activeNav) return;
-            activeNav = targetId;
+        function showView(name, { focus = true } = {}) {
+            document.querySelectorAll('.view').forEach(v => {
+                v.hidden = v.dataset.view !== name;
+            });
             document.querySelectorAll('.nav-item').forEach(item => {
-                const isActive = item.dataset.target === targetId;
+                const isActive = item.dataset.view === name;
                 item.classList.toggle('active', isActive);
-                if (isActive) item.setAttribute('aria-current', 'true');
+                if (isActive) item.setAttribute('aria-current', 'page');
                 else item.removeAttribute('aria-current');
             });
-        }
-
-        function sectionInView() {
-            const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
-            if (atBottom) return 'trackingSection';
-            let current = 'top';
-            for (const id of NAV_TARGETS) {
-                const el = document.getElementById(id);
-                if (el && el.getBoundingClientRect().top - 100 <= 0) current = id;
+            window.scrollTo(0, 0);
+            if (name === 'track') renderFilteredShipments();
+            if (name === 'update') renderPickList();
+            if (focus) {
+                const heading = document.getElementById('h-' + name);
+                if (heading) heading.focus({ preventScroll: true });
             }
-            // Create and Update share one row: keep whichever of the two the user picked
-            if (FORM_PAIR.includes(current) && FORM_PAIR.includes(activeNav)) return activeNav;
-            return current;
         }
 
-        let navTicking = false;
-        window.addEventListener('scroll', () => {
-            if (navTicking) return;
-            navTicking = true;
-            requestAnimationFrame(() => {
-                if (Date.now() > navLockUntil) setActiveNav(sectionInView());
-                navTicking = false;
-            });
-        }, { passive: true });
+        window.addEventListener('hashchange', () => showView(currentView()));
 
-        document.querySelectorAll('.nav-item').forEach(item => {
-            item.addEventListener('click', () => {
-                navLockUntil = Date.now() + 900;
-                setActiveNav(item.dataset.target);
-                focusField(item.dataset.focus);
-            });
-        });
-
-        // Typing in a form marks its nav item
-        document.addEventListener('focusin', (e) => {
-            const section = e.target.closest && e.target.closest('#createCard, #updateCard, #trackingSection');
-            if (section) setActiveNav(section.id);
-        });
-
-        // KPI cards act as filter buttons: Enter / Space
-        document.querySelectorAll('.stat-card').forEach(card => {
-            card.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setFilter(card.dataset.filter);
-                }
-            });
-        });
-
-        function jumpTo(sectionId, _unused, focusId) {
-            const target = document.getElementById(sectionId);
-            if (target) {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-            navLockUntil = Date.now() + 900;
-            setActiveNav(sectionId);
-            if (focusId) focusField(focusId);
+        function go(name) {
+            if (currentView() === name && location.hash) showView(name);
+            else location.hash = '#/' + name;
         }
 
+        // ---------- Helpers ----------
         function showAlert(elementId, message, isSuccess) {
             const el = document.getElementById(elementId);
             el.textContent = message;
@@ -1866,6 +1696,16 @@
                 : escapeHtml(defaultText);
         }
 
+        // A non-JSON error page (e.g. 500 HTML) should not look like "server unreachable"
+        async function readJson(res) {
+            try { return await res.json(); } catch { return {}; }
+        }
+
+        function errorText(data, res) {
+            if (data.details) return Object.values(data.details).join(', ');
+            return data.message || `Request failed (${res.status})`;
+        }
+
         function fillLocation(loc) {
             const input = document.getElementById('currentLocation');
             input.value = loc;
@@ -1874,50 +1714,68 @@
 
         function copyTracking(trackingNumber) {
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(trackingNumber).then(() => {
-                    showToast(`Copied tracking number: ${trackingNumber}`);
-                }).catch(() => {
-                    showToast(`Tracking ID: ${trackingNumber}`);
-                });
+                navigator.clipboard.writeText(trackingNumber)
+                    .then(() => showToast(`Copied ${trackingNumber}`))
+                    .catch(() => showToast(`Tracking number: ${trackingNumber}`));
             } else {
-                showToast(`Tracking ID: ${trackingNumber}`);
+                showToast(`Tracking number: ${trackingNumber}`);
             }
         }
 
-        function selectForUpdate(trackingNumber, currentStatus) {
-            document.getElementById('updateTracking').value = trackingNumber;
-
-            const statusSelect = document.getElementById('status');
-            if (currentStatus === 'CREATED') statusSelect.value = 'IN_TRANSIT';
-            else if (currentStatus === 'IN_TRANSIT') statusSelect.value = 'OUT_FOR_DELIVERY';
-            else statusSelect.value = 'DELIVERED';
-
-            const updateCard = document.getElementById('updateCard');
-            updateCard.classList.remove('highlight-pulse');
-            void updateCard.offsetWidth;
-            updateCard.classList.add('highlight-pulse');
-            updateCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            document.getElementById('currentLocation').focus();
-            showToast(`${trackingNumber} loaded into update form`);
+        function nextStatus(currentStatus) {
+            if (currentStatus === 'CREATED') return 'IN_TRANSIT';
+            if (currentStatus === 'IN_TRANSIT') return 'OUT_FOR_DELIVERY';
+            return 'DELIVERED';
         }
 
-        function updateStats(list) {
-            const total = list.length;
-            const created = list.filter(s => s.status === 'CREATED').length;
-            const active = list.filter(s => s.status === 'IN_TRANSIT' || s.status === 'OUT_FOR_DELIVERY').length;
-            const delivered = list.filter(s => s.status === 'DELIVERED').length;
+        // Fill the Update form for one shipment and open that page
+        function openUpdate(trackingNumber, currentStatus) {
+            const s = allShipmentsCache.find(x => x.trackingNumber === trackingNumber);
+            const status = currentStatus || (s ? s.status : 'CREATED');
+            document.getElementById('updateTracking').value = trackingNumber;
+            document.getElementById('status').value = nextStatus(status);
+            hideAlert('updateAlert');
+            go('update');
+            setTimeout(() => document.getElementById('currentLocation').focus(), 50);
+        }
 
-            document.getElementById('statTotal').textContent = total;
-            document.getElementById('statCreated').textContent = created;
-            document.getElementById('statActive').textContent = active;
-            document.getElementById('statDelivered').textContent = delivered;
+        function openTrack(filter) {
+            activeFilter = filter;
+            syncFilterTabs();
+            go('track');
+        }
+
+        function quickTrack() {
+            const tracking = document.getElementById('quickTracking').value.trim();
+            if (!tracking) { openTrack('ALL'); return; }
+            document.getElementById('searchTracking').value = tracking;
+            go('track');
+            trackShipmentById(tracking);
+        }
+
+        function refreshAll() {
+            loadAllShipments().then(() => showToast('Shipment list updated'));
+        }
+
+        // ---------- Data & rendering ----------
+        function updateStats(list) {
+            document.getElementById('statTotal').textContent = list.length;
+            document.getElementById('statCreated').textContent = list.filter(s => s.status === 'CREATED').length;
+            document.getElementById('statActive').textContent = list.filter(s => s.status === 'IN_TRANSIT' || s.status === 'OUT_FOR_DELIVERY').length;
+            document.getElementById('statDelivered').textContent = list.filter(s => s.status === 'DELIVERED').length;
+        }
+
+        function syncFilterTabs() {
+            // "ACTIVE" (from the overview card) has no tab of its own
+            document.querySelectorAll('.filter-tab').forEach(el => {
+                el.classList.toggle('active', el.dataset.filter === activeFilter);
+            });
         }
 
         function setFilter(filter) {
             activeFilter = filter;
-            document.querySelectorAll('.filter-tab, .stat-card').forEach(el => {
-                el.classList.toggle('active', el.dataset.filter === filter);
-            });
+            syncFilterTabs();
+            hideAlert('searchAlert');
             renderFilteredShipments();
         }
 
@@ -1934,20 +1792,53 @@
             if (filtered.length === 0) {
                 resultsDiv.innerHTML = `
                     <div class="empty-state">
-                        <div class="empty-state-icon" aria-hidden="true">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-                                <path d="m3.3 7 8.7 5 8.7-5" />
-                                <path d="M12 22V12" />
-                            </svg>
-                        </div>
-                        <div><strong>No shipments found</strong></div>
-                        <p>Create a new shipment above or switch to another status filter.</p>
+                        <div><strong>No shipments here yet</strong></div>
+                        <p>Create a shipment or pick another status.</p>
                     </div>`;
                 return;
             }
 
-            resultsDiv.innerHTML = filtered.map((s, idx) => renderShipmentCard(s, idx)).join('');
+            resultsDiv.innerHTML = filtered.map(renderShipmentCard).join('');
+        }
+
+        function renderPickList() {
+            const list = document.getElementById('pickList');
+            const open = allShipmentsCache.filter(s => s.status !== 'DELIVERED');
+            if (open.length === 0) {
+                list.innerHTML = '<li><p class="muted-note">Nothing on the move right now.</p></li>';
+                return;
+            }
+            const selected = document.getElementById('updateTracking').value.trim();
+            list.innerHTML = open.map(s => {
+                const meta = STATUS_META[s.status] || { label: s.status };
+                const code = escapeHtml(s.trackingNumber);
+                return `
+                    <li>
+                        <button type="button" class="pick-item${s.trackingNumber === selected ? ' selected' : ''}" onclick="openUpdate('${code}', '${escapeHtml(s.status)}')">
+                            <span>
+                                <span class="pick-code">${code}</span>
+                                <span class="pick-loc">${escapeHtml(s.currentLocation)}</span>
+                            </span>
+                            <span class="badge badge-${escapeHtml(s.status)}"><span class="badge-dot" aria-hidden="true"></span>${escapeHtml(meta.label)}</span>
+                        </button>
+                    </li>`;
+            }).join('');
+        }
+
+        async function loadAllShipments() {
+            try {
+                const res = await fetch(API_URL);
+                const list = await readJson(res);
+                allShipmentsCache = Array.isArray(list) ? list : [];
+                updateStats(allShipmentsCache);
+                const view = currentView();
+                if (view === 'track') renderFilteredShipments();
+                if (view === 'update') renderPickList();
+            } catch (err) {
+                if (currentView() === 'track') {
+                    showAlert('searchAlert', 'Connection error while loading shipments.', false);
+                }
+            }
         }
 
         async function createShipment() {
@@ -1955,31 +1846,34 @@
             const receiverName = document.getElementById('receiverName').value.trim();
             const destinationAddress = document.getElementById('destinationAddress').value.trim();
 
-            setButtonLoading('createBtn', true, 'Create Shipment', 'Creating...');
+            setButtonLoading('createBtn', true, 'Create shipment', 'Creating...');
             try {
                 const res = await fetch(API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ senderName, receiverName, destinationAddress })
                 });
-                const data = await res.json();
+                const data = await readJson(res);
 
                 if (res.ok) {
-                    showAlert('createAlert', `Shipment created! Tracking ID: ${data.trackingNumber}`, true);
+                    hideAlert('createAlert');
+                    document.getElementById('createdCode').textContent = data.trackingNumber;
+                    document.getElementById('createdResult').classList.add('show');
+                    document.getElementById('createHelp').hidden = true;
                     document.getElementById('updateTracking').value = data.trackingNumber;
                     document.getElementById('searchTracking').value = data.trackingNumber;
                     document.getElementById('senderName').value = '';
                     document.getElementById('receiverName').value = '';
                     document.getElementById('destinationAddress').value = '';
+                    showToast(`Shipment ${data.trackingNumber} created`);
                     await loadAllShipments();
                 } else {
-                    const errMsg = data.details ? Object.values(data.details).join(', ') : (data.message || 'Unknown error');
-                    showAlert('createAlert', 'Error: ' + errMsg, false);
+                    showAlert('createAlert', 'Error: ' + errorText(data, res), false);
                 }
             } catch (err) {
                 showAlert('createAlert', 'Could not reach the server.', false);
             } finally {
-                setButtonLoading('createBtn', false, 'Create Shipment', 'Creating...');
+                setButtonLoading('createBtn', false, 'Create shipment', 'Creating...');
             }
         }
 
@@ -1995,72 +1889,57 @@
                 status: document.getElementById('status').value
             };
 
-            setButtonLoading('updateBtn', true, 'Publish Location Update', 'Updating...');
+            setButtonLoading('updateBtn', true, 'Publish update', 'Publishing...');
             try {
                 const res = await fetch(`${API_URL}/${encodeURIComponent(tracking)}/location`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(body)
                 });
-                const data = await res.json();
+                const data = await readJson(res);
 
                 if (res.ok) {
-                    showAlert('updateAlert', `Location updated for ${tracking}.`, true);
-                    await loadAllShipments(true);
-                    await trackShipmentById(tracking);
+                    // The server answers 202: Kafka applies the update a moment later
+                    showAlert('updateAlert', `Update for ${tracking} sent. It shows in tracking within a few seconds.`, true);
+                    document.getElementById('currentLocation').value = '';
+                    setTimeout(loadAllShipments, 1500);
+                    setTimeout(loadAllShipments, 4000);
                 } else {
-                    const errMsg = data.details ? Object.values(data.details).join(', ') : (data.message || 'Unknown error');
-                    showAlert('updateAlert', 'Error: ' + errMsg, false);
+                    showAlert('updateAlert', 'Error: ' + errorText(data, res), false);
                 }
             } catch (err) {
                 showAlert('updateAlert', 'Could not reach the server.', false);
             } finally {
-                setButtonLoading('updateBtn', false, 'Publish Location Update', 'Updating...');
+                setButtonLoading('updateBtn', false, 'Publish update', 'Publishing...');
             }
         }
 
-        async function trackShipment() {
+        function trackShipment() {
             const tracking = document.getElementById('searchTracking').value.trim();
-            if (!tracking) {
-                loadAllShipments();
-                return;
-            }
+            if (!tracking) { showAll(); return; }
             trackShipmentById(tracking);
         }
 
+        function showAll() {
+            document.getElementById('searchTracking').value = '';
+            setFilter('ALL');
+        }
+
         async function trackShipmentById(tracking) {
+            const resultsDiv = document.getElementById('results');
             try {
                 const res = await fetch(`${API_URL}/${encodeURIComponent(tracking)}`);
-                const data = await res.json();
-                const resultsDiv = document.getElementById('results');
+                const data = await readJson(res);
 
                 if (res.ok) {
                     hideAlert('searchAlert');
-                    resultsDiv.innerHTML = renderShipmentCard(data, 0);
+                    resultsDiv.innerHTML = renderShipmentCard(data);
                 } else {
-                    showAlert('searchAlert', `Error (${data.status || res.status}): ${data.message || 'Shipment not found'}`, false);
+                    showAlert('searchAlert', res.status === 404 ? `No shipment found for ${tracking}.` : 'Error: ' + errorText(data, res), false);
                     resultsDiv.innerHTML = '';
                 }
             } catch (err) {
-                showAlert('searchAlert', 'Connection error while looking up shipment.', false);
-            }
-        }
-
-        async function loadAllShipments(silentRender = false) {
-            try {
-                const res = await fetch(API_URL);
-                const list = await res.json();
-                allShipmentsCache = Array.isArray(list) ? list : [];
-                updateStats(allShipmentsCache);
-
-                if (!silentRender) {
-                    hideAlert('searchAlert');
-                    renderFilteredShipments();
-                }
-            } catch (err) {
-                if (!silentRender) {
-                    showAlert('searchAlert', 'Connection error while loading shipments.', false);
-                }
+                showAlert('searchAlert', 'Connection error while looking up the shipment.', false);
             }
         }
 
@@ -2077,38 +1956,31 @@
             });
         }
 
-        function renderShipmentCard(s, index = 0) {
+        function renderShipmentCard(s) {
             const meta = STATUS_META[s.status] || { label: s.status, step: 0 };
             const isDelivered = s.status === 'DELIVERED';
             const currentStep = meta.step;
 
             const stepperHtml = STEPS.map((step, i) => {
                 let stateClass = '';
-                if (isDelivered) {
-                    stateClass = 'completed all-done';
-                } else if (i < currentStep) {
-                    stateClass = 'completed';
-                } else if (i === currentStep) {
-                    stateClass = 'current';
-                }
+                if (isDelivered) stateClass = 'completed all-done';
+                else if (i < currentStep) stateClass = 'completed';
+                else if (i === currentStep) stateClass = 'current';
                 const icon = (isDelivered || i < currentStep) ? CHECK_SVG : (i + 1);
                 return `
                     <div class="step-item ${stateClass}">
                         <div class="step-circle">${icon}</div>
                         <div class="step-label">${step.label}</div>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
 
-            const historyItems = [...(s.history || [])].reverse();
-            const historyHtml = historyItems.map(h => {
+            const historyHtml = [...(s.history || [])].reverse().map(h => {
                 const hMeta = STATUS_META[h.status] || { label: h.status };
                 return `
                     <li>
-                        <span><strong>${escapeHtml(hMeta.label)}</strong> (${escapeHtml(h.status)}) — ${escapeHtml(h.location)}</span>
+                        <span><strong>${escapeHtml(hMeta.label)}</strong> · ${escapeHtml(h.location)}</span>
                         <span class="history-time">${escapeHtml(formatDate(h.time))}</span>
-                    </li>
-                `;
+                    </li>`;
             }).join('');
 
             const trackingEsc = escapeHtml(s.trackingNumber);
@@ -2130,40 +2002,40 @@
                                 ${escapeHtml(meta.label)}
                             </span>
                         </div>
-                        <button type="button" class="btn-mini" onclick="selectForUpdate('${trackingEsc}', '${statusEsc}')">
-                            Update Status
+                        ${isDelivered ? '' : `
+                        <button type="button" class="btn-mini" onclick="openUpdate('${trackingEsc}', '${statusEsc}')">
+                            Post update
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M5 12h14" />
                                 <path d="m12 5 7 7-7 7" />
                             </svg>
-                        </button>
+                        </button>`}
                     </div>
 
                     <div class="shipment-meta">
                         <div>
-                            <div class="meta-label">Sender — Recipient</div>
-                            <div class="meta-value">${escapeHtml(s.senderName)} — ${escapeHtml(s.receiverName)}</div>
+                            <div class="meta-label">Sender → Recipient</div>
+                            <div class="meta-value">${escapeHtml(s.senderName)} → ${escapeHtml(s.receiverName)}</div>
                         </div>
                         <div>
                             <div class="meta-label">Destination</div>
                             <div class="meta-value">${escapeHtml(s.destinationAddress)}</div>
                         </div>
                         <div>
-                            <div class="meta-label">Current Location</div>
+                            <div class="meta-label">Current location</div>
                             <div class="meta-value">${escapeHtml(s.currentLocation)}</div>
                         </div>
                     </div>
 
-                    <div class="stepper" aria-label="Delivery stages">
-                        ${stepperHtml}
-                    </div>
+                    <div class="stepper" aria-label="Delivery stages">${stepperHtml}</div>
 
-                    <div class="history-header">Movement History</div>
+                    <div class="history-header">Movement history</div>
                     <ul class="history-list">${historyHtml}</ul>
-                </article>
-            `;
+                </article>`;
         }
 
+        // ---------- Start ----------
+        showView(currentView(), { focus: false });
         loadAllShipments();
     </script>
 </body>
