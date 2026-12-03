@@ -1,0 +1,11 @@
+# Secrets: never copy into the image
+.env
+.env.*
+*.pem
+
+# Build output and local tooling
+target/
+.git/
+.idea/
+.vscode/
+*.iml
