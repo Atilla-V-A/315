@@ -1163,6 +1163,34 @@
             background: #f08a98;
         }
 
+        .history-list li.extra {
+            display: none;
+        }
+
+        .shipment-item.show-all .history-list li.extra {
+            display: flex;
+        }
+
+        .history-more {
+            margin-top: 14px;
+            min-height: 36px;
+            padding: 6px 14px;
+            border-radius: 10px;
+            border: 1px solid var(--glass-border-strong);
+            background: var(--glass);
+            color: var(--text-muted);
+            font: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        .history-more:hover {
+            background: rgba(255, 248, 240, 0.1);
+            color: var(--text);
+        }
+
         .history-time {
             font-size: 0.78rem;
             color: var(--text-light);
@@ -1561,6 +1589,7 @@
         ];
 
         const VIEWS = ['overview', 'create', 'update', 'track'];
+        const HISTORY_PREVIEW = 5;
         const CHECK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
 
         let allShipmentsCache = [];
@@ -1885,6 +1914,13 @@
             }
         }
 
+        function toggleHistory(button, count) {
+            const card = button.closest('.shipment-item');
+            const open = card.classList.toggle('show-all');
+            button.setAttribute('aria-expanded', String(open));
+            button.textContent = open ? 'Show latest only' : `Show all ${count} entries`;
+        }
+
         function formatDate(iso) {
             if (!iso) return '';
             const d = new Date(iso);
@@ -1916,10 +1952,12 @@
                     </div>`;
             }).join('');
 
-            const historyHtml = [...(s.history || [])].reverse().map(h => {
+            // Newest first; long histories show the latest HISTORY_PREVIEW entries until expanded
+            const historyItems = [...(s.history || [])].reverse();
+            const historyHtml = historyItems.map((h, i) => {
                 const hMeta = STATUS_META[h.status] || { label: h.status };
                 return `
-                    <li>
+                    <li${i >= HISTORY_PREVIEW ? ' class="extra"' : ''}>
                         <span><strong>${escapeHtml(hMeta.label)}</strong> · ${escapeHtml(h.location)}</span>
                         <span class="history-time">${escapeHtml(formatDate(h.time))}</span>
                     </li>`;
@@ -1973,6 +2011,8 @@
 
                     <div class="history-header">Movement history</div>
                     <ul class="history-list">${historyHtml}</ul>
+                    ${historyItems.length > HISTORY_PREVIEW ? `
+                    <button type="button" class="history-more" aria-expanded="false" onclick="toggleHistory(this, ${historyItems.length})">Show all ${historyItems.length} entries</button>` : ''}
                 </article>`;
         }
 
