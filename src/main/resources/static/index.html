@@ -135,16 +135,6 @@
             flex-shrink: 0;
         }
 
-        .brand-mark {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            background: #a8283a;
-            color: #fff;
-            display: grid;
-            place-items: center;
-        }
-
         .brand-text {
             display: flex;
             flex-direction: column;
@@ -152,7 +142,7 @@
         }
 
         .brand-text strong {
-            font-size: 0.98rem;
+            font-size: 1.02rem;
             letter-spacing: -0.01em;
         }
 
@@ -187,31 +177,20 @@
             height: 100%;
             display: inline-flex;
             align-items: center;
-            gap: 9px;
-            padding: 0 12px;
-            font-size: 0.88rem;
+            padding: 0 14px;
+            font-size: 0.92rem;
             font-weight: 600;
+            letter-spacing: -0.01em;
             color: var(--text-muted);
             text-decoration: none;
             transition: color var(--transition);
         }
 
-        .nav-icon {
-            width: 32px;
-            height: 32px;
-            border-radius: 9px;
-            display: grid;
-            place-items: center;
-            background: var(--accent-soft);
-            color: var(--accent-ink);
-            transition: background var(--transition), color var(--transition), transform var(--transition);
-        }
-
         .nav-item::after {
             content: "";
             position: absolute;
-            left: 12px;
-            right: 12px;
+            left: 14px;
+            right: 14px;
             bottom: -1px;
             height: 2px;
             border-radius: 2px 2px 0 0;
@@ -225,21 +204,16 @@
             color: var(--text);
         }
 
-        .nav-item:hover .nav-icon {
-            transform: translateY(-2px);
+        .nav-item:hover::after {
+            transform: scaleX(0.35);
         }
 
-        .nav-item:active .nav-icon {
-            transform: translateY(0) scale(0.94);
+        .nav-item.active:hover::after {
+            transform: scaleX(1);
         }
 
         .nav-item.active {
-            color: var(--text);
-        }
-
-        .nav-item.active .nav-icon {
-            background: var(--accent);
-            color: var(--accent-on);
+            color: var(--accent-ink);
         }
 
         .nav-item.active::after {
@@ -282,28 +256,6 @@
 
         .icon-btn:active {
             transform: scale(0.96);
-        }
-
-        .live-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 13px;
-            border-radius: 999px;
-            background: var(--glass);
-            border: 1px solid var(--glass-border);
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            white-space: nowrap;
-        }
-
-        .live-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #4fd08f;
-            box-shadow: 0 0 0 3px rgba(79, 208, 143, 0.2);
         }
 
         :focus-visible {
@@ -476,76 +428,107 @@
             transform: translateY(-1px);
         }
 
+        /* Desktop: a row of cards; the one under the pointer widens, the others give way */
         .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
+            display: flex;
             gap: 14px;
         }
 
+        /* Photo tiles: each card its own photograph, toned in its own dark colour */
         .stat-card {
-            text-align: left;
-            font: inherit;
-            color: var(--text);
-            background: var(--glass-strong);
-            border: 1px solid var(--glass-border);
-            border-radius: var(--radius);
+            position: relative;
+            overflow: hidden;
+            isolation: isolate;
+            flex: 1 1 0;
+            min-width: 0;
+            height: 340px;
             padding: 20px;
+            border-radius: 18px;
+            border: 1px solid rgba(255, 240, 224, 0.14);
+            background: var(--tone);
+            color: #fff;
+            font: inherit;
+            text-align: left;
             cursor: pointer;
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            transition: transform var(--transition), border-color var(--transition), background var(--transition);
-        }
-
-        .stat-card:hover {
-            transform: translateY(-2px);
-            border-color: var(--stat-color);
-        }
-
-        .stat-card:active {
-            transform: translateY(0) scale(0.99);
-        }
-
-        .stat-top {
             display: flex;
-            align-items: center;
+            flex-direction: column;
             justify-content: space-between;
-            margin-bottom: 14px;
+            transition: flex-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1), border-color var(--transition);
+        }
+
+        .stat-card:hover,
+        .stat-card:focus-visible {
+            flex-grow: 1.8;
+        }
+
+        .stat-total   { --tone: #2a1a14; --ink: #e9d6c4; }
+        .stat-created { --tone: #4a1621; --ink: #f08a98; }
+        .stat-active  { --tone: #5b340f; --ink: #f0b072; }
+        .stat-done    { --tone: #123826; --ink: #7fd4a8; }
+
+        .stat-photo {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -2;
+            filter: grayscale(1) contrast(1.15) brightness(0.85);
+            transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(180deg,
+                    color-mix(in srgb, var(--tone) 45%, transparent) 0%,
+                    color-mix(in srgb, var(--tone) 70%, transparent) 45%,
+                    color-mix(in srgb, var(--tone) 96%, #000) 100%);
+        }
+
+        .stat-card > span {
+            display: block;
         }
 
         .stat-label {
-            font-size: 0.84rem;
+            font-size: 0.8rem;
             font-weight: 600;
-            color: var(--text-muted);
-        }
-
-        .stat-chip {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            display: grid;
-            place-items: center;
-            color: var(--stat-color);
-            background: color-mix(in srgb, var(--stat-color) 14%, transparent);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
         }
 
         .stat-value {
-            font-size: 2.2rem;
+            display: block;
+            font-size: 3.6rem;
             font-weight: 750;
-            letter-spacing: -0.03em;
+            letter-spacing: -0.04em;
             line-height: 1;
             font-variant-numeric: tabular-nums;
         }
 
         .stat-sub {
-            margin-top: 6px;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 8px;
             font-size: 0.8rem;
-            color: var(--text-light);
+            color: rgba(255, 255, 255, 0.72);
         }
 
-        .stat-total { --stat-color: var(--st-created); }
-        .stat-created { --stat-color: #e7b9a0; }
-        .stat-active { --stat-color: var(--st-transit); }
-        .stat-done { --stat-color: var(--st-done); }
+        .stat-card:hover {
+            border-color: var(--ink);
+        }
+
+        .stat-card:hover .stat-photo {
+            transform: scale(1.03);
+        }
+
+        .stat-card:active {
+            transform: scale(0.99);
+        }
 
         /* ---------- Forms ---------- */
         .form-layout {
@@ -1257,27 +1240,24 @@
         /* ---------- Responsive ---------- */
         @media (max-width: 1024px) {
             .navbar-inner { gap: 16px; }
-            .nav-item { padding: 0 8px; }
-            .nav-item::after { left: 8px; right: 8px; }
-            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-item { padding: 0 10px; }
+            .nav-item::after { left: 10px; right: 10px; }
+            /* Tablet and phone: 2 x 2 grid, no widening */
+            .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
+            .stat-card { height: auto; aspect-ratio: 4 / 3; }
+            .stat-card:hover,
+            .stat-card:focus-visible { flex-grow: 1; }
+            .stat-sub { white-space: normal; }
             .form-layout { grid-template-columns: 1fr; }
         }
 
         @media (max-width: 820px) {
             .navbar-inner { padding: 0 14px; }
-            .brand-text,
-            .live-badge { display: none; }
-            .nav-label {
-                position: absolute;
-                width: 1px;
-                height: 1px;
-                overflow: hidden;
-                clip: rect(0 0 0 0);
-                white-space: nowrap;
-            }
-            .nav-item { padding: 0 6px; }
-            .nav-icon { width: 38px; height: 38px; }
-            .nav-items { gap: 2px; }
+            .brand { display: none; }
+            .navbar-inner > nav { margin-right: auto; }
+            .nav-item { padding: 0 9px; font-size: 0.88rem; }
+            .nav-item::after { left: 9px; right: 9px; }
+            .nav-items { gap: 0; }
             main { padding: 32px 16px 44px; }
             .panel { padding: 20px; }
             .shipment-item { padding: 18px; }
@@ -1288,9 +1268,10 @@
         @media (max-width: 520px) {
             .quick-track { flex-direction: column; }
             .quick-track .btn { min-height: 46px; }
-            .stats-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-            .stat-card { padding: 16px; }
-            .stat-value { font-size: 1.8rem; }
+            .stats-grid { gap: 10px; }
+            .stat-card { aspect-ratio: 1 / 1.05; padding: 14px; }
+            .stat-value { font-size: 2.6rem; }
+            .stat-label { font-size: 0.72rem; }
             .step-label { font-size: 0.68rem; }
             .toolbar .btn { flex: 1; }
         }
@@ -1316,13 +1297,6 @@
     <header class="navbar">
         <div class="navbar-inner">
             <a href="#/overview" class="brand" aria-label="Group 4 Shipment Tracking, overview">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
-                        <path d="m3.3 7 8.7 5 8.7-5" />
-                        <path d="M12 22V12" />
-                    </svg>
-                </span>
                 <span class="brand-text">
                     <strong>Group 4</strong>
                     <span>Shipment Tracking</span>
@@ -1333,47 +1307,21 @@
                 <ul class="nav-items">
                     <li>
                         <a href="#/overview" class="nav-item accent-overview" data-view="overview">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <rect x="3" y="3" width="7" height="9" rx="1.5" />
-                                    <rect x="14" y="3" width="7" height="5" rx="1.5" />
-                                    <rect x="14" y="12" width="7" height="9" rx="1.5" />
-                                    <rect x="3" y="16" width="7" height="5" rx="1.5" />
-                                </svg>
-                            </span>
                             <span class="nav-label">Overview</span>
                         </a>
                     </li>
                     <li>
                         <a href="#/create" class="nav-item accent-create" data-view="create">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M12 5v14" />
-                                    <path d="M5 12h14" />
-                                </svg>
-                            </span>
                             <span class="nav-label">Create</span>
                         </a>
                     </li>
                     <li>
                         <a href="#/update" class="nav-item accent-update" data-view="update">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                                    <circle cx="12" cy="10" r="3" />
-                                </svg>
-                            </span>
                             <span class="nav-label">Update</span>
                         </a>
                     </li>
                     <li>
                         <a href="#/track" class="nav-item accent-track" data-view="track">
-                            <span class="nav-icon" aria-hidden="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path d="m21 21-4.3-4.3" />
-                                </svg>
-                            </span>
                             <span class="nav-label">Track</span>
                         </a>
                     </li>
@@ -1387,10 +1335,6 @@
                         <path d="M21 3v6h-6" />
                     </svg>
                 </button>
-                <div class="live-badge">
-                    <span class="live-dot" aria-hidden="true"></span>
-                    Group 4 Dispatch
-                </div>
             </div>
         </div>
     </header>
@@ -1422,44 +1366,36 @@
 
             <div class="stats-grid" aria-label="Shipment summary">
                 <button type="button" class="stat-card stat-total" onclick="openTrack('ALL')">
-                    <div class="stat-top">
-                        <span class="stat-label">Total shipments</span>
-                        <span class="stat-chip" aria-hidden="true">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
-                        </span>
-                    </div>
-                    <div class="stat-value" id="statTotal">0</div>
-                    <div class="stat-sub">All registered orders</div>
+                    <img class="stat-photo" src="img/stats/total.jpg" alt="" loading="lazy" decoding="async">
+                    <span class="stat-label">Total shipments</span>
+                    <span>
+                        <span class="stat-value" id="statTotal">0</span>
+                        <span class="stat-sub">All registered orders</span>
+                    </span>
                 </button>
                 <button type="button" class="stat-card stat-created" onclick="openTrack('CREATED')">
-                    <div class="stat-top">
-                        <span class="stat-label">Created</span>
-                        <span class="stat-chip" aria-hidden="true">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
-                        </span>
-                    </div>
-                    <div class="stat-value" id="statCreated">0</div>
-                    <div class="stat-sub">Waiting at the depot</div>
+                    <img class="stat-photo" src="img/stats/created.jpg" alt="" loading="lazy" decoding="async">
+                    <span class="stat-label">Created</span>
+                    <span>
+                        <span class="stat-value" id="statCreated">0</span>
+                        <span class="stat-sub">Waiting at the depot</span>
+                    </span>
                 </button>
                 <button type="button" class="stat-card stat-active" onclick="openTrack('ACTIVE')">
-                    <div class="stat-top">
-                        <span class="stat-label">On the move</span>
-                        <span class="stat-chip" aria-hidden="true">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2" /><polygon points="16 8 20 8 23 11 23 16 16 16 16 8" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" /></svg>
-                        </span>
-                    </div>
-                    <div class="stat-value" id="statActive">0</div>
-                    <div class="stat-sub">In transit or out for delivery</div>
+                    <img class="stat-photo" src="img/stats/moving.jpg" alt="" loading="lazy" decoding="async">
+                    <span class="stat-label">On the move</span>
+                    <span>
+                        <span class="stat-value" id="statActive">0</span>
+                        <span class="stat-sub">In transit or out for delivery</span>
+                    </span>
                 </button>
                 <button type="button" class="stat-card stat-done" onclick="openTrack('DELIVERED')">
-                    <div class="stat-top">
-                        <span class="stat-label">Delivered</span>
-                        <span class="stat-chip" aria-hidden="true">
-                            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
-                        </span>
-                    </div>
-                    <div class="stat-value" id="statDelivered">0</div>
-                    <div class="stat-sub">Handed to the recipient</div>
+                    <img class="stat-photo" src="img/stats/delivered.jpg" alt="" loading="lazy" decoding="async">
+                    <span class="stat-label">Delivered</span>
+                    <span>
+                        <span class="stat-value" id="statDelivered">0</span>
+                        <span class="stat-sub">Handed to the recipient</span>
+                    </span>
                 </button>
             </div>
         </section>
@@ -1596,7 +1532,13 @@
 
     <footer class="site-footer">
         <span>Group 4 · Shipment Tracking</span>
-        <span>Photo: Martin Damboldt, <a href="https://commons.wikimedia.org/wiki/File:Colombo_Express_in_Altenwerder_at_night-799096.jpeg" rel="noopener">Wikimedia Commons</a>, CC0</span>
+        <span>Photos via Wikimedia Commons:
+            <a href="https://commons.wikimedia.org/wiki/File:Colombo_Express_in_Altenwerder_at_night-799096.jpeg" rel="noopener">Martin Damboldt</a> (CC0),
+            <a href="https://commons.wikimedia.org/wiki/File:Interior_of_a_warehouse_in_Riga.jpg" rel="noopener">Андрей Романенко</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>),
+            <a href="https://commons.wikimedia.org/wiki/File:VR_Warehouse_interior_in_Helsinki,_Finland,_1999.jpg" rel="noopener">Kari Hakli</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>),
+            <a href="https://commons.wikimedia.org/wiki/File:Alcoa_Highway_Light_Trails.jpg" rel="noopener">Brian Stansberry</a> (<a href="https://creativecommons.org/licenses/by/3.0/" rel="noopener">CC BY 3.0</a>),
+            <a href="https://commons.wikimedia.org/wiki/File:Signing_for_a_parcel_delivery_on_a_phone.jpg" rel="noopener">Meanwell Packaging</a> (<a href="https://creativecommons.org/licenses/by/2.0/" rel="noopener">CC BY 2.0</a>);
+            photos toned and cropped</span>
     </footer>
 
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
