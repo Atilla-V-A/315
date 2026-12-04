@@ -34,3 +34,5 @@ build/
 *.pem
 .env
 .env.*
+.agents/
+skills-lock.json
