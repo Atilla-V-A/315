@@ -14,22 +14,7 @@ from the same application.
 
 ## Architecture
 
-```
- Browser UI / Postman
-        │  HTTP (JSON)
-        ▼
- ┌──────────────────────┐   publish    ┌──────────────────────────────┐
- │  API layer           │ ───────────▶ │  Kafka                        │
- │  ShipmentController  │              │  shipment.location-updates    │
- │  validation, errors  │              │  shipment.location-updates.DLT│
- └──────────┬───────────┘              └──────────────┬───────────────┘
-            │ create / read                           │ consume
-            ▼                                         ▼
- ┌──────────────────────────────────────────────────────────────────┐
- │  Data layer — Hibernate / Spring Data JPA  →  PostgreSQL          │
- │  shipments  1 ─── *  tracking_events                              │
- └──────────────────────────────────────────────────────────────────┘
-```
+![System architecture: API, Messaging and Data layers on Render, with Kafka and PostgreSQL on Aiven](docs/architecture.png)
 
 1. **API layer** — validates the request and creates/reads shipments. A location update is not
    written directly: it is published to Kafka and the API answers `202 Accepted`.
