@@ -21,7 +21,7 @@ public class LocationEventPublisher {
                     if(error != null){
                         log.error("Failed to send location update for {}", event.trackingNumber(), error);
                     } else {
-                        log.info("Sent location update for {} -> partition{}, offset {}",
+                        log.info("Sent location update for {} -> partition {}, offset {}",
                                event.trackingNumber(),
                                result.getRecordMetadata().partition(),
                                result.getRecordMetadata().offset());
